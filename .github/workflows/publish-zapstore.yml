@@ -6,7 +6,7 @@ on:
       zsp-version:
         description: "zsp version to be used to publish the event"
         required: true
-        default: '0.4.3'
+        default: '2.0.1'
 
 jobs:
   publish:
@@ -16,18 +16,22 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Download & install zsp
+        env:
+          ZSP_VERSION: ${{ inputs.zsp-version }}
         run: |
-          DOWNLOAD_URL="https://github.com/zapstore/zsp/releases/download/v${{ github.event.inputs.zsp-version }}/zsp-${{ github.event.inputs.zsp-version }}-linux-amd64"
-          curl -fsSL "$DOWNLOAD_URL" -o zsp
-          sudo chmod +x zsp
-          sudo mv zsp /usr/local/bin/zsp
+          [[ "$ZSP_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          curl -fsSL "https://github.com/zapstore/zsp/releases/download/v${ZSP_VERSION}/zsp-${ZSP_VERSION}-linux-amd64" -o zsp
+          sudo install -m 0755 zsp /usr/local/bin/zsp
 
       - name: Publish to Zapstore
         env:
+          GH_TOKEN: ${{ github.token }}
           SIGN_WITH: ${{ secrets.ZAPSTORE_SIGN_WITH }}
         run: |
-          # Use the config from the ref selected for this workflow run. The old
-          # hard-coded `main` checkout could leave zsp with the pre-OUTKAST
-          # matcher (`librenostr-*.apk`) and therefore reject the release asset.
-          zsp publish --check zapstore.yaml
-          zsp publish --quiet zapstore.yaml
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git fetch --no-tags origin "refs/tags/$tag"
+          source_commit=$(git rev-parse 'FETCH_HEAD^{commit}')
+          release_filter="^${tag//./\\.}$"
+          zsp check --release-filter "$release_filter" zapstore.yaml
+          zsp publish --quiet --release-filter "$release_filter" --commit "$source_commit" zapstore.yaml

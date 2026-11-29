@@ -1,14 +1,21 @@
 package net.primal.data.repository.profile
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.jsonPrimitive
 import net.primal.core.utils.Result
 import net.primal.core.utils.coroutines.DispatcherProvider
 import net.primal.core.utils.getOrDefault
 import net.primal.core.utils.runCatching
 import net.primal.data.local.db.CachingDatabase
 import net.primal.data.repository.feed.processors.healUnresolvedMentionHandles
+import net.primal.data.repository.fetch.FetchCoordinator
+import net.primal.data.repository.fetch.FetchKey
 import net.primal.data.repository.mappers.local.asProfileDataDO
 import net.primal.data.repository.mappers.local.asProfileStatsDO
 import net.primal.data.repository.mappers.remote.asProfileDataPOFromRelay
@@ -23,16 +30,14 @@ import net.primal.domain.nostr.ReportType
 import net.primal.domain.nostr.asEventIdTag
 import net.primal.domain.nostr.asPubkeyTag
 import net.primal.domain.nostr.asReplaceableEventTag
-import net.primal.data.repository.fetch.FetchCoordinator
 import net.primal.domain.nostr.relay.RelayEventQuerier
 import net.primal.domain.nostr.relay.RelayFilter
+import net.primal.domain.nostr.utils.isValidHex
 import net.primal.domain.profile.Nip05VerificationService
 import net.primal.domain.profile.ProfileData
 import net.primal.domain.profile.ProfileRepository
 import net.primal.domain.profile.ProfileStats
 import net.primal.domain.publisher.PrimalPublisher
-import net.primal.domain.nostr.utils.isValidHex
-import kotlinx.serialization.json.jsonPrimitive
 
 internal class ProfileRepositoryImpl(
     private val dispatcherProvider: DispatcherProvider,
@@ -49,6 +54,8 @@ internal class ProfileRepositoryImpl(
         private const val FOLLOWERS_QUERY_LIMIT = 200
         private const val PROFILE_NAME_QUERY_LIMIT = 500
     }
+
+    private val relayProfileFollowers = relayEventQuerier?.let { RelayProfileFollowers(database, it) }
 
     override suspend fun fetchProfileId(primalName: String): String? =
         withContext(dispatcherProvider.io()) {
@@ -95,11 +102,22 @@ internal class ProfileRepositoryImpl(
         }
 
     override suspend fun fetchAndCacheProfileStats(profileId: String) {
-        val api = usersApi ?: return
         withContext(dispatcherProvider.io()) {
-            runCatching {
-                val stats = api.getUserProfile(userId = profileId).profileStats?.asProfileStatsPO()
-                if (stats != null) database.profileStats().upsertAll(data = listOf(stats))
+            usersApi?.let { api ->
+                launch {
+                    runCatching {
+                        val stats = api.getUserProfile(userId = profileId).profileStats?.asProfileStatsPO()
+                        if (stats != null) database.profileStats().upsertAll(data = listOf(stats))
+                    }
+                }
+            }
+            relayProfileFollowers?.let { followers ->
+                runCatching {
+                    fetchCoordinator.coalesce(FetchKey.ProfileFollowers(profileId)) {
+                        followers.refresh(profileId)
+                        emptyList()
+                    }
+                }
             }
         }
     }
@@ -119,10 +137,15 @@ internal class ProfileRepositoryImpl(
         database.profiles().observeProfilesData(profileIds = profileIds)
             .map { profiles -> profiles.map { it.asProfileDataDO() } }
 
-    override fun observeProfileStats(profileId: String) =
-        database.profileStats().observeProfileStats(profileId = profileId)
-            .filterNotNull()
-            .map { it.asProfileStatsDO() }
+    override fun observeProfileStats(profileId: String): Flow<ProfileStats?> {
+        val stats = database.profileStats().observeProfileStats(profileId).map { it?.asProfileStatsDO() }
+        if (relayProfileFollowers == null) return stats.filterNotNull()
+
+        return stats.combine(database.profileFollowers().observeCount(profileId)) { cachedStats, followers ->
+            cachedStats?.copy(followers = followers)
+                ?: followers?.let { ProfileStats(profileId = profileId, followers = it) }
+        }.distinctUntilChanged()
+    }
 
     override suspend fun fetchMissingProfiles(profileIds: List<String>): Result<List<ProfileData>> =
         withContext(dispatcherProvider.io()) {

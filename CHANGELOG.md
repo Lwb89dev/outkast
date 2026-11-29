@@ -9,6 +9,19 @@ the LibreNostr/OUTKAST fork on top of the imported `3.5.25` baseline.
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-11-29
+
+### Added
+
+- **Follower counts on profiles.** OUTKAST counts followers from relay follow lists and saves the result
+  on the device. When you revisit a profile, the saved count appears immediately while new follows and
+  unfollows are applied in the background. The saved count stays available offline.
+
+### Fixed
+
+- The Zapstore publishing workflow now includes the Git commit for the selected release, so source
+  verification can find the corresponding OUTKAST code when upstream and OUTKAST tags share a version.
+
 ## [2.7.0] - 2026-11-27
 
 ### Added

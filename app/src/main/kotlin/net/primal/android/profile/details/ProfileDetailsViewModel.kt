@@ -225,11 +225,6 @@ class ProfileDetailsViewModel @Inject constructor(
             setEffect(ProfileDetailsContract.SideEffect.ProfileUpdateFinished)
         }
 
-    // Follower/following/notes counters aren't included in the profile metadata event itself and
-    // nothing else fetches them for a profile opened directly (the only other writer is
-    // NotificationsRemoteMediator, incidentally, for profiles that show up in a notification) —
-    // without this, observeProfileStats below simply never emits and the counters stay blank
-    // forever rather than just being briefly stale.
     private fun fetchProfileStats(profileId: String) =
         viewModelScope.launch(dispatcherProvider.io()) {
             profileRepository.fetchAndCacheProfileStats(profileId = profileId)

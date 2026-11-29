@@ -1,18 +1,9 @@
-OUTKAST 2.7.0 adds Nostr Wallet Connect (NIP-47), X-style search with operators and NIP-50 relays,
-NIP-13 proof of work, and optional filtering for replies and mentions from strangers.
+OUTKAST 2.8.0 adds follower counts to profiles.
 
-**Nostr Wallet Connect (NIP-47).** Connect a Lightning wallet in Settings, Wallet (NWC) to pay zaps
-and invoices inside OUTKAST, with the connection string encrypted by Android Keystore and explicit
-confirmation before any payment.
+**Follower counts.** OUTKAST counts followers from relay follow lists and saves the result on your
+device. When you revisit a profile, the saved count appears immediately while the app checks recent
+follows and unfollows in the background. The saved count stays available offline.
 
-**X-style search.** Top, Latest, People and Media tabs, follow-scope toggle, live suggestions, recent
-searches, search operators (`"exact phrase"`, `OR`, `-word`, `from:`, `to:`, `since:`, `until:`,
-`filter:`, `min_*`), and full-text NIP-50 relay queries.
-
-**Proof of work (NIP-13).** Mines outgoing notes, comments, polls, reactions and direct messages by
-default, with configurable difficulties in Settings, Proof of work.
-
-**Stranger filtering.** Optional Web of Trust and Proof of Work filters in Settings, Web of Trust to
-hide replies, quotes and mentions from outside your network.
+The Zapstore publishing workflow also includes the exact source commit for the selected release.
 
 See [CHANGELOG.md](https://github.com/Lwb89dev/outkast/blob/main/CHANGELOG.md) for the full list of changes.

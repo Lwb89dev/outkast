@@ -417,6 +417,7 @@ class RelaysSocketManager @Inject constructor(
         return RelayQueryOutcome(
             events = result.events,
             answered = result.events.isNotEmpty() || result.eoseRelays.isNotEmpty(),
+            reachedEose = result.eoseRelays.isNotEmpty(),
         )
     }
 

@@ -28,8 +28,10 @@ interface RelayEventQuerier {
  * @property answered true when at least one relay finished the query (sent EOSE) or delivered an
  *   event. False means every relay failed or timed out, so an empty [events] says nothing about
  *   what the relays hold.
+ * @property reachedEose true when at least one relay signaled the end of its stored events.
  */
 data class RelayQueryOutcome(
     val events: List<NostrEvent>,
     val answered: Boolean,
+    val reachedEose: Boolean = answered,
 )
