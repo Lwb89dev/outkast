@@ -20,7 +20,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.primal.android.core.compose.profile.approvals.FollowsApproval
 import net.primal.android.core.compose.profile.model.asProfileDetailsUi
-import net.primal.android.core.compose.profile.model.asProfileStatsUi
 import net.primal.android.core.errors.UiError
 import net.primal.android.core.errors.asSignatureUiError
 import net.primal.android.navigation.primalName
@@ -110,7 +109,6 @@ class ProfileDetailsViewModel @Inject constructor(
         observeProfileData(profileId = profileId)
         observeIsProfileFollowed(profileId = profileId)
         observeReferencedProfilesData(profileId = profileId)
-        observeProfileStats(profileId = profileId)
         observeContainsFeed(profileId = profileId)
         observeMutedAccount(profileId = profileId)
         resolveFollowsMe(profileId = profileId)
@@ -339,15 +337,6 @@ class ProfileDetailsViewModel @Inject constructor(
             }
         }
     }
-
-    private fun observeProfileStats(profileId: String) =
-        viewModelScope.launch {
-            profileRepository.observeProfileStats(profileId = profileId).collect {
-                setState {
-                    copy(profileStats = it?.asProfileStatsUi())
-                }
-            }
-        }
 
     private fun resolveFollowsMe(profileId: String) {
         val activeUserId = activeAccountStore.activeUserId()

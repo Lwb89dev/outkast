@@ -110,8 +110,19 @@ class FeedsRepositoryImpl(
     override fun observeContainsFeedSpec(userId: String, feedSpec: String) =
         database.feeds().observeContainsFeed(ownerId = userId, feedSpec)
 
-    override suspend fun fetchAndPersistArticleFeeds(userId: String) =
-        fetchAndPersistFeeds(userId = userId, specKind = FeedSpecKind.Reads)
+    override suspend fun fetchAndPersistArticleFeeds(userId: String) = withContext(dispatcherProvider.io()) {
+        database.withTransaction {
+            val savedFeeds = database.feeds().getAllFeedsBySpecKind(
+                ownerId = userId,
+                specKind = FeedSpecKind.Reads,
+            )
+            if (savedFeeds.isEmpty()) {
+                database.feeds().upsertAll(
+                    data = defaultLibreNostrReadFeeds(userId = userId).map { it.asFeedPO() },
+                )
+            }
+        }
+    }
 
     override suspend fun fetchAndPersistNoteFeeds(userId: String) =
         fetchAndPersistFeeds(userId = userId, specKind = FeedSpecKind.Notes)

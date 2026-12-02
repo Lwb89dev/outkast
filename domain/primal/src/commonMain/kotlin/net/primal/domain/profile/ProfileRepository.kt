@@ -21,10 +21,7 @@ interface ProfileRepository {
 
     suspend fun findProfileStats(profileIds: List<String>): List<ProfileStats>
 
-    /**
-     * Refreshes available counters for [profileId]. The follower count is updated from relay
-     * follow lists and [observeProfileStats] emits cached values while the refresh runs.
-     */
+    /** Fetches and caches available profile statistics for [profileId]. */
     suspend fun fetchAndCacheProfileStats(profileId: String)
 
     fun observeProfileData(profileId: String): Flow<ProfileData>

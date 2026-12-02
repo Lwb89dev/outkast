@@ -14,8 +14,6 @@ internal sealed interface FetchKey {
     /** Kind 0 for one author. Per pubkey rather than per request, so overlapping sets coalesce. */
     data class ProfileMetadata(val pubkey: String) : FetchKey
 
-    data class ProfileFollowers(val pubkey: String) : FetchKey
-
     /** Kind 3 for one author. Requested independently by most feeds and by the profile screen. */
     data class FollowList(val pubkey: String) : FetchKey
 

@@ -1,9 +1,7 @@
-OUTKAST 2.8.0 adds follower counts to profiles.
+OUTKAST 2.8.1 removes the estimated follower count from profile headers and fixes the Reads tab's first-run feed setup.
 
-**Follower counts.** OUTKAST counts followers from relay follow lists and saves the result on your
-device. When you revisit a profile, the saved count appears immediately while the app checks recent
-follows and unfollows in the background. The saved count stays available offline.
+**Reads feed.** The app now seeds its local default Reads feed when none has been saved on the device.
 
-The Zapstore publishing workflow also includes the exact source commit for the selected release.
+**Profiles.** Estimated follower counts and their relay scans and local cache have been removed.
 
 See [CHANGELOG.md](https://github.com/Lwb89dev/outkast/blob/main/CHANGELOG.md) for the full list of changes.

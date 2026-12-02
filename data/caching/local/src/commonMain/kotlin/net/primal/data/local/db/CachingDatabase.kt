@@ -69,9 +69,6 @@ import net.primal.data.local.dao.profiles.Nip05VerificationData
 import net.primal.data.local.dao.profiles.Nip05VerificationDataDao
 import net.primal.data.local.dao.profiles.ProfileData
 import net.primal.data.local.dao.profiles.ProfileDataDao
-import net.primal.data.local.dao.profiles.ProfileFollower
-import net.primal.data.local.dao.profiles.ProfileFollowersDao
-import net.primal.data.local.dao.profiles.ProfileFollowersSync
 import net.primal.data.local.dao.profiles.ProfileStats
 import net.primal.data.local.dao.profiles.ProfileStatsDao
 import net.primal.data.local.dao.reads.ArticleDao
@@ -107,8 +104,6 @@ import net.primal.shared.data.local.serialization.ListsTypeConverters
         PostData::class,
         ProfileData::class,
         ProfileStats::class,
-        ProfileFollower::class,
-        ProfileFollowersSync::class,
         RepostData::class,
         EventStats::class,
         EventZap::class,
@@ -150,7 +145,7 @@ import net.primal.shared.data.local.serialization.ListsTypeConverters
         WotNetworkStateData::class,
         WotQualifiedPubkeyData::class,
     ],
-    version = 9,
+    version = 10,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -160,6 +155,7 @@ import net.primal.shared.data.local.serialization.ListsTypeConverters
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9),
+        AutoMigration(from = 9, to = 10, spec = ProfileFollowerTablesRemoved::class),
     ],
     exportSchema = true,
 )
@@ -186,8 +182,6 @@ abstract class CachingDatabase : RoomDatabase() {
     abstract fun profiles(): ProfileDataDao
 
     abstract fun profileStats(): ProfileStatsDao
-
-    abstract fun profileFollowers(): ProfileFollowersDao
 
     abstract fun posts(): PostDao
 
@@ -294,3 +288,9 @@ internal expect object AppDatabaseConstructor : RoomDatabaseConstructor<CachingD
     DeleteTable(tableName = "DeckColumnData"),
 )
 class DeckTablesRemoved : AutoMigrationSpec
+
+@DeleteTable.Entries(
+    DeleteTable(tableName = "ProfileFollower"),
+    DeleteTable(tableName = "ProfileFollowersSync"),
+)
+class ProfileFollowerTablesRemoved : AutoMigrationSpec

@@ -2,7 +2,6 @@ package net.primal.android.profile.details
 
 import net.primal.android.core.compose.profile.approvals.FollowsApproval
 import net.primal.android.core.compose.profile.model.ProfileDetailsUi
-import net.primal.android.core.compose.profile.model.ProfileStatsUi
 import net.primal.android.core.errors.UiError
 import net.primal.android.profile.domain.ProfileFeedSpec
 import net.primal.android.profile.domain.ProfileFollowsType
@@ -23,7 +22,6 @@ interface ProfileDetailsContract {
         val profileDetails: ProfileDetailsUi? = null,
         val userFollowedByProfiles: List<ProfileDetailsUi> = emptyList(),
         val isResolvingFollowedBy: Boolean = true,
-        val profileStats: ProfileStatsUi? = null,
         val referencedProfilesData: Set<ProfileDetailsUi> = emptySet(),
         val profileFeedSpecs: List<ProfileFeedSpec> = listOf(
             ProfileFeedSpec.AuthoredNotes,

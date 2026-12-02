@@ -39,7 +39,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
@@ -53,7 +52,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.librenostr.android.R
-import java.text.NumberFormat
 import kotlinx.coroutines.launch
 import net.primal.android.core.activity.LocalZappingState
 import net.primal.android.core.compose.AvatarOverlap
@@ -63,7 +61,6 @@ import net.primal.android.core.compose.NostrUserText
 import net.primal.android.core.compose.PulsingListItemPlaceholder
 import net.primal.android.core.compose.preview.PrimalPreview
 import net.primal.android.core.compose.profile.model.ProfileDetailsUi
-import net.primal.android.core.compose.profile.model.ProfileStatsUi
 import net.primal.android.notes.feed.zaps.ZapBottomSheet
 import net.primal.android.core.ext.openUriSafely
 import net.primal.android.core.utils.formatNip05Identifier
@@ -248,18 +245,6 @@ private fun ProfileHeaderDetails(
                     .padding(bottom = 2.dp),
                 website = state.profileDetails.website,
                 onClick = { localUriHandler.openUriSafely(state.profileDetails.website) },
-            )
-        }
-
-        state.profileStats?.followersCount?.let { count ->
-            val locale = LocalConfiguration.current.locales[0]
-            val formattedCount = remember(count, locale) { NumberFormat.getIntegerInstance(locale).format(count) }
-            val label = stringResource(R.string.profile_followers_stat)
-            Text(
-                text = "$formattedCount $label",
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                color = AppTheme.extraColorScheme.onSurfaceVariantAlt3,
-                style = AppTheme.typography.bodyMedium,
             )
         }
 
@@ -465,12 +450,6 @@ private fun PreviewProfileHeaderDetails() {
                             cohort2 = "2024",
                             tier = "primal-legend",
                         ),
-                    ),
-                    profileStats = ProfileStatsUi(
-                        followingCount = 11,
-                        followersCount = 12,
-                        notesCount = 13,
-                        repliesCount = 14,
                     ),
                 ),
                 eventPublisher = {},

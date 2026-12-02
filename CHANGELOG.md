@@ -9,6 +9,16 @@ the LibreNostr/OUTKAST fork on top of the imported `3.5.25` baseline.
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-02
+
+### Removed
+
+- Removed the estimated follower count from profile headers, along with the relay scans and local cache used only for that count.
+
+### Fixed
+
+- The Reads tab now seeds its local default feed when no Reads feeds have been saved on the device.
+
 ## [2.8.0] - 2026-11-29
 
 ### Added
