@@ -25,7 +25,6 @@ import androidx.compose.material.icons.outlined.HorizontalRule
 import androidx.compose.material.icons.outlined.NorthEast
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -48,6 +47,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.librenostr.android.R
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.imageedit.domain.Annotation
 import net.primal.android.imageedit.domain.AnnotationKind
 import net.primal.android.theme.AppTheme

@@ -33,6 +33,7 @@ import net.primal.android.core.compose.UniversalAvatarThumbnail
 import net.primal.android.core.compose.foundation.rememberLazyListStatePagingWorkaround
 import net.primal.android.core.compose.icons.PrimalIcons
 import net.primal.android.core.compose.icons.primaliconpack.FeedZaps
+import net.primal.android.core.compose.icons.rememberIconPainter
 import net.primal.android.core.compose.isEmpty
 import net.primal.android.core.ext.openUriSafely
 import net.primal.android.core.utils.shortened
@@ -135,7 +136,7 @@ private fun NoteZapListItem(data: EventZapUiModel, onProfileClick: (profileId: S
                         modifier = Modifier
                             .padding(bottom = 4.dp)
                             .size(18.dp),
-                        imageVector = PrimalIcons.FeedZaps,
+                        painter = rememberIconPainter(PrimalIcons.FeedZaps),
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(color = AppTheme.extraColorScheme.onSurfaceVariantAlt2),
                     )

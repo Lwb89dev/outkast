@@ -68,6 +68,7 @@ import net.primal.android.core.compose.UniversalAvatarThumbnail
 import net.primal.android.core.compose.detectUiDensityModeFromMaxHeight
 import net.primal.android.core.compose.icons.PrimalIcons
 import net.primal.android.core.compose.icons.primaliconpack.Copy
+import net.primal.android.core.compose.icons.rememberIconPainter
 import net.primal.android.core.compose.profile.model.ProfileDetailsUi
 import net.primal.android.core.utils.copyText
 import net.primal.android.core.utils.ellipsizeMiddle
@@ -341,7 +342,7 @@ private fun CopyText(
             contentAlignment = Alignment.Center,
         ) {
             Image(
-                imageVector = PrimalIcons.Copy,
+                painter = rememberIconPainter(PrimalIcons.Copy),
                 colorFilter = ColorFilter.tint(color = PrimalDarkTextColor),
                 contentDescription = stringResource(id = R.string.accessibility_copy_content),
             )

@@ -34,10 +34,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.librenostr.android.R
 import net.primal.android.auth.compose.OnboardingButton
+import net.primal.android.core.compose.icons.withPixelTheme
 import net.primal.android.theme.AppTheme
 import net.primal.android.theme.CourierPrimeFontFamily
 import net.primal.android.theme.PrimalTheme
 import net.primal.android.theme.domain.PrimalTheme
+import net.primal.android.theme.withPixelTheme
 
 @Composable
 fun WelcomeScreen(callbacks: WelcomeContract.ScreenCallbacks) {
@@ -58,14 +60,14 @@ fun WelcomeScreen(callbacks: WelcomeContract.ScreenCallbacks) {
                 modifier = Modifier
                     .size(156.dp)
                     .clip(RoundedCornerShape(38.dp)),
-                painter = painterResource(id = R.drawable.outkast_icon),
+                painter = painterResource(id = R.drawable.outkast_icon).withPixelTheme(),
                 contentDescription = stringResource(id = R.string.app_name),
             )
             Spacer(modifier = Modifier.height(28.dp))
             Text(
                 text = stringResource(id = R.string.onboarding_welcome_eyebrow),
                 style = AppTheme.typography.labelMedium.copy(
-                    fontFamily = CourierPrimeFontFamily,
+                    fontFamily = CourierPrimeFontFamily.withPixelTheme(),
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.6.sp,
                 ),

@@ -1,7 +1,6 @@
 package net.primal.android.core.compose
 
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +16,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.ImeAction
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.theme.AppTheme
 
 @Composable

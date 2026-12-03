@@ -9,6 +9,14 @@ the LibreNostr/OUTKAST fork on top of the imported `3.5.25` baseline.
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-03
+
+### Added
+
+- **OUTKASTretrò.** Two retro pixel-art themes with monospaced text, pixel-rendered icons, and stepped
+  corners. Find the light and dark variants under Settings → Appearance. Each uses the corresponding
+  OUTKAST palette and the existing app layout.
+
 ## [2.8.1] - 2026-12-02
 
 ### Removed

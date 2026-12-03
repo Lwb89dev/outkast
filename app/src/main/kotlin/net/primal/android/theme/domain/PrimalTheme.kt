@@ -1,9 +1,12 @@
 package net.primal.android.theme.domain
 
+import androidx.annotation.StringRes
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import com.librenostr.android.R
+import net.primal.android.theme.PixelShapes
+import net.primal.android.theme.PixelTypography
 import net.primal.android.theme.PrimalShapes
 import net.primal.android.theme.PrimalTypography
 import net.primal.android.theme.colors.ExtraColorScheme
@@ -18,9 +21,10 @@ enum class PrimalTheme(
     val extraColorScheme: ExtraColorScheme,
     val isDarkTheme: Boolean,
     val logoId: Int,
-    val displayName: String,
+    @StringRes val displayNameRes: Int,
     val typography: Typography = PrimalTypography,
     val shapes: Shapes = PrimalShapes,
+    val isPixelTheme: Boolean = false,
 ) {
     OutkastDark(
         themeName = "outkast-dark",
@@ -28,7 +32,7 @@ enum class PrimalTheme(
         extraColorScheme = outkastDarkExtraColorScheme,
         isDarkTheme = true,
         logoId = R.drawable.outkast_icon_monochrome,
-        displayName = "OUTKAST Dark",
+        displayNameRes = R.string.settings_appearance_theme_outkast_dark,
     ),
 
     OutkastLight(
@@ -37,7 +41,31 @@ enum class PrimalTheme(
         extraColorScheme = outkastLightExtraColorScheme,
         isDarkTheme = false,
         logoId = R.drawable.outkast_icon_monochrome,
-        displayName = "OUTKAST Light",
+        displayNameRes = R.string.settings_appearance_theme_outkast_light,
+    ),
+
+    OutkastPixelDark(
+        themeName = "outkast-pixel-dark",
+        colorScheme = outkastDarkColorScheme,
+        extraColorScheme = outkastDarkExtraColorScheme,
+        isDarkTheme = true,
+        logoId = R.drawable.outkast_icon_monochrome,
+        displayNameRes = R.string.settings_appearance_theme_pixel_dark,
+        typography = PixelTypography,
+        shapes = PixelShapes,
+        isPixelTheme = true,
+    ),
+
+    OutkastPixelLight(
+        themeName = "outkast-pixel-light",
+        colorScheme = outkastLightColorScheme,
+        extraColorScheme = outkastLightExtraColorScheme,
+        isDarkTheme = false,
+        logoId = R.drawable.outkast_icon_monochrome,
+        displayNameRes = R.string.settings_appearance_theme_pixel_light,
+        typography = PixelTypography,
+        shapes = PixelShapes,
+        isPixelTheme = true,
     ),
     ;
 
@@ -45,6 +73,8 @@ enum class PrimalTheme(
         get() = when (this) {
             OutkastDark -> OutkastLight
             OutkastLight -> OutkastDark
+            OutkastPixelDark -> OutkastPixelLight
+            OutkastPixelLight -> OutkastPixelDark
         }
 
     companion object {

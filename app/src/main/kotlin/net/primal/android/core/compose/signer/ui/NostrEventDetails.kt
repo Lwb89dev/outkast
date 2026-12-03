@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,11 +31,13 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import net.primal.android.core.compose.PrimalDivider
 import net.primal.android.core.compose.getListItemShape
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.core.compose.icons.PrimalIcons
 import net.primal.android.core.compose.icons.primaliconpack.CopyAlt
 import net.primal.android.core.utils.ellipsizeMiddle
 import net.primal.android.theme.AppTheme
 import net.primal.android.theme.CourierPrimeFontFamily
+import net.primal.android.theme.withPixelTheme
 
 private const val CONTENT_MAX_LINES_COLLAPSED = 10
 private const val MAX_TAGS_TO_SHOW_IN_DETAILS = 10
@@ -187,7 +188,7 @@ private fun EventDetailListItem(item: EventDetailRow.Detail, onCopy: () -> Unit)
                 modifier = Modifier.padding(top = 12.dp),
                 text = displayValue,
                 style = AppTheme.typography.bodyMedium.copy(
-                    fontFamily = CourierPrimeFontFamily,
+                    fontFamily = CourierPrimeFontFamily.withPixelTheme(),
                     lineHeight = 24.sp,
                 ),
                 maxLines = maxLines,
@@ -210,7 +211,7 @@ private fun EventDetailListItem(item: EventDetailRow.Detail, onCopy: () -> Unit)
                     },
                     style = AppTheme.typography.bodyMedium.copy(
                         color = AppTheme.colorScheme.primary,
-                        fontFamily = CourierPrimeFontFamily,
+                        fontFamily = CourierPrimeFontFamily.withPixelTheme(),
                     ),
                     modifier = Modifier
                         .padding(top = 4.dp)
@@ -273,7 +274,7 @@ private fun TagsListItem(
                         Text(
                             text = formattedTag,
                             style = AppTheme.typography.bodyMedium.copy(
-                                fontFamily = CourierPrimeFontFamily,
+                                fontFamily = CourierPrimeFontFamily.withPixelTheme(),
                                 lineHeight = 24.sp,
                             ),
                             maxLines = 1,
@@ -288,7 +289,7 @@ private fun TagsListItem(
                             text = stringResource(id = R.string.settings_event_details_tags_more, moreCount),
                             style = AppTheme.typography.bodyMedium.copy(
                                 lineHeight = 24.sp,
-                                fontFamily = CourierPrimeFontFamily,
+                                fontFamily = CourierPrimeFontFamily.withPixelTheme(),
                             ),
                             color = AppTheme.extraColorScheme.onSurfaceVariantAlt1,
                             fontWeight = FontWeight.Bold,

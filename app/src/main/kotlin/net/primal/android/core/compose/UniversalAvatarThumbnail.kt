@@ -30,6 +30,7 @@ import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import com.librenostr.android.R
 import net.primal.android.core.activity.LocalContentDisplaySettings
+import net.primal.android.core.compose.icons.withPixelTheme
 import net.primal.android.core.images.AvatarCoilImageLoader
 import net.primal.android.theme.AppTheme
 import net.primal.core.networking.blossom.resolveBlossomUrls
@@ -268,7 +269,7 @@ fun DefaultAvatarThumbnailPlaceholderListItemImage(
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            painter = painterResource(id = R.drawable.default_avatar_ostrich),
+            painter = painterResource(id = R.drawable.default_avatar_ostrich).withPixelTheme(),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
         )

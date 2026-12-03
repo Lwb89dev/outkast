@@ -2,7 +2,6 @@ package net.primal.android.core.compose.nostrconnect
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
@@ -12,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.core.ext.selectableItem
 import net.primal.android.theme.AppTheme
 

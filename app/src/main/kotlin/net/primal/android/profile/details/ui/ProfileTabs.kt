@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -16,6 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
 import com.librenostr.android.R
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.profile.details.MEDIA_TAB_INDEX
 import net.primal.android.profile.details.NOTES_TAB_INDEX
 import net.primal.android.profile.details.READS_TAB_INDEX

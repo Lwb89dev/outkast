@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.librenostr.android.R
+import net.primal.android.core.compose.icons.rememberIconPainter
 import net.primal.android.theme.AppTheme
 
 @Composable
@@ -31,7 +32,7 @@ fun DeleteListItemImage(modifier: Modifier = Modifier, isRemovable: Boolean = tr
         )
 
         Image(
-            imageVector = Icons.Outlined.RemoveCircle,
+            painter = rememberIconPainter(Icons.Outlined.RemoveCircle),
             contentDescription = stringResource(id = R.string.accessibility_delete_list_item),
             colorFilter = ColorFilter.tint(
                 color = if (isRemovable) {

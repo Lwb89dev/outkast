@@ -9,7 +9,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
@@ -34,6 +33,7 @@ import com.librenostr.android.R
 import kotlinx.coroutines.launch
 import net.primal.android.core.compose.PrimalDefaults
 import net.primal.android.core.compose.button.PrimalFilledButton
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.core.ext.onFocusSelectAll
 import net.primal.android.theme.AppTheme
 import net.primal.domain.feeds.FeedSpecKind

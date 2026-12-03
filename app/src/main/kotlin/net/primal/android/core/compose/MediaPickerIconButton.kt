@@ -8,7 +8,6 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -30,6 +29,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import net.primal.android.core.compose.icons.OutkastNavigationIcons
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.imageedit.ui.rememberPhotoEditGate
 import net.primal.android.theme.AppTheme
 

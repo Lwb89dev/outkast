@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.librenostr.android.R
 import java.time.Duration
 import java.time.Instant
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.notes.feed.model.PollOptionUi
 import net.primal.android.notes.feed.model.PollType
 import net.primal.android.theme.AppTheme

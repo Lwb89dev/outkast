@@ -61,6 +61,7 @@ fun rememberPrimalMarkwon(
 
     val isDarkTheme = LocalPrimalTheme.current.isDarkTheme
     val contentAppearance = LocalContentDisplaySettings.current.contentAppearance
+    val isPixelTheme = AppTheme.isPixelTheme
     val colorScheme = AppTheme.colorScheme
     val extraColorScheme = AppTheme.extraColorScheme
 
@@ -73,9 +74,14 @@ fun rememberPrimalMarkwon(
         onHighlightClick,
         isDarkTheme,
         contentAppearance,
+        isPixelTheme,
         colorScheme,
         extraColorScheme,
     ) {
+        val paragraphFont = if (isPixelTheme) R.font.departure_mono_regular else R.font.ubuntu_sans_variable
+        val codeFont = if (isPixelTheme) R.font.departure_mono_regular else R.font.fira_mono_regular
+        val paragraphTypeface = requireNotNull(ResourcesCompat.getFont(context, paragraphFont))
+        val codeTypeface = requireNotNull(ResourcesCompat.getFont(context, codeFont))
         Markwon.builder(context)
             .usePlugin(CorePlugin.create())
             .usePlugin(CoilImagesPlugin.create(context, context.imageLoader))
@@ -109,11 +115,11 @@ fun rememberPrimalMarkwon(
                             .blockQuoteWidth(4.dp.toPx(density).toInt())
                             .linkColor(colorScheme.secondary.toArgb())
                             .codeBackgroundColor(extraColorScheme.surfaceVariantAlt1.toArgb())
-                            .codeTypeface(ResourcesCompat.getFont(context, R.font.fira_mono_regular)!!)
+                            .codeTypeface(codeTypeface)
                             .codeTextColor(colorScheme.onSurface.toArgb())
                             .codeTextSize(contentAppearance.articleTextFontSize.toPx(density))
                             .codeBlockBackgroundColor(extraColorScheme.surfaceVariantAlt1.toArgb())
-                            .codeBlockTypeface(ResourcesCompat.getFont(context, R.font.fira_mono_regular)!!)
+                            .codeBlockTypeface(codeTypeface)
                             .codeBlockTextColor(colorScheme.onSurface.toArgb())
                             .codeBlockTextSize(contentAppearance.articleTextFontSize.toPx(density))
                             .codeBlockMargin(16.dp.toPx(density).toInt())
@@ -140,12 +146,7 @@ fun rememberPrimalMarkwon(
                                 AbsoluteSizeSpan(contentAppearance.articleTextFontSize.value.toInt(), true),
                                 CustomLineHeightSpan(contentAppearance.articleTextLineHeight.toPx(density)),
                                 ForegroundColorSpan(extraColorScheme.onBrand.toArgb()),
-                                CustomTypefaceSpan.create(
-                                    ResourcesCompat.getFont(
-                                        context,
-                                        R.font.ubuntu_sans_variable,
-                                    )!!,
-                                ),
+                                CustomTypefaceSpan.create(paragraphTypeface),
                             )
                         }
 

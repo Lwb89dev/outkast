@@ -805,6 +805,10 @@
 
     <string name="settings_appearance_title">Appearance</string>
     <string name="settings_appearance_theme_section_title">Theme</string>
+    <string name="settings_appearance_theme_outkast_dark">OUTKAST Dark</string>
+    <string name="settings_appearance_theme_outkast_light">OUTKAST Light</string>
+    <string name="settings_appearance_theme_pixel_dark">OUTKASTretrò Dark</string>
+    <string name="settings_appearance_theme_pixel_light">OUTKASTretrò Light</string>
     <string name="settings_appearance_auto_adjust_dark_mode">Auto adjust dark theme</string>
     <string name="settings_appearance_auto_adjust_dark_mode_hint">Automatically set dark theme based on your device Display settings.</string>
     <string name="settings_appearance_font_section_title">Font</string>

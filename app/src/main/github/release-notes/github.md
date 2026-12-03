@@ -1,7 +1,5 @@
-OUTKAST 2.8.1 removes the estimated follower count from profile headers and fixes the Reads tab's first-run feed setup.
+**OUTKASTretrò** brings a pixel-art look to OUTKAST. Choose the light or dark variant under Settings → Appearance.
 
-**Reads feed.** The app now seeds its local default Reads feed when none has been saved on the device.
+Both variants use the original OUTKAST palettes and layout, with a monospaced pixel font, pixel-rendered icons, and stepped corners.
 
-**Profiles.** Estimated follower counts and their relay scans and local cache have been removed.
-
-See [CHANGELOG.md](https://github.com/Lwb89dev/outkast/blob/main/CHANGELOG.md) for the full list of changes.
+See the [changelog](https://github.com/Lwb89dev/outkast/blob/v2.9.0/CHANGELOG.md) for the release history.

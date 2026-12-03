@@ -1,6 +1,8 @@
 package net.primal.android.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -34,6 +36,12 @@ val CourierPrimeFontFamily = FontFamily(
 val FiraMonoFontFamily = FontFamily(
     Font(resId = R.font.fira_mono_regular, weight = FontWeight.Normal, style = FontStyle.Normal),
 )
+
+private val PixelFontFamily = FontFamily(Font(resId = R.font.departure_mono_regular))
+
+@Composable
+@ReadOnlyComposable
+fun FontFamily.withPixelTheme(): FontFamily = if (AppTheme.isPixelTheme) PixelFontFamily else this
 
 val PrimalTypography = Typography(
     bodyLarge = TextStyle(
@@ -126,4 +134,24 @@ val PrimalTypography = Typography(
         fontSize = 32.sp,
         lineHeight = 44.sp,
     ),
+)
+
+private fun TextStyle.withPixelFont(): TextStyle = copy(fontFamily = PixelFontFamily)
+
+val PixelTypography = PrimalTypography.copy(
+    bodyLarge = PrimalTypography.bodyLarge.withPixelFont(),
+    bodyMedium = PrimalTypography.bodyMedium.withPixelFont(),
+    bodySmall = PrimalTypography.bodySmall.withPixelFont(),
+    titleLarge = PrimalTypography.titleLarge.withPixelFont(),
+    titleMedium = PrimalTypography.titleMedium.withPixelFont(),
+    titleSmall = PrimalTypography.titleSmall.withPixelFont(),
+    labelLarge = PrimalTypography.labelLarge.withPixelFont(),
+    labelMedium = PrimalTypography.labelMedium.withPixelFont(),
+    labelSmall = PrimalTypography.labelSmall.withPixelFont(),
+    headlineLarge = PrimalTypography.headlineLarge.withPixelFont(),
+    headlineMedium = PrimalTypography.headlineMedium.withPixelFont(),
+    headlineSmall = PrimalTypography.headlineSmall.withPixelFont(),
+    displayLarge = PrimalTypography.displayLarge.withPixelFont(),
+    displayMedium = PrimalTypography.displayMedium.withPixelFont(),
+    displaySmall = PrimalTypography.displaySmall.withPixelFont(),
 )

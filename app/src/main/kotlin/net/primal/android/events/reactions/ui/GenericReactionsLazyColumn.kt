@@ -23,6 +23,7 @@ import net.primal.android.core.compose.NostrUserText
 import net.primal.android.core.compose.PrimalDivider
 import net.primal.android.core.compose.UniversalAvatarThumbnail
 import net.primal.android.core.compose.heightAdjustableLoadingLazyListPlaceholder
+import net.primal.android.core.compose.icons.rememberIconPainter
 import net.primal.android.events.reactions.EventActionUi
 import net.primal.android.theme.AppTheme
 
@@ -106,7 +107,7 @@ private fun GenericReactionListItem(
                         modifier = Modifier
                             .padding(bottom = 4.dp)
                             .size(18.dp),
-                        imageVector = reactionIcon,
+                        painter = rememberIconPainter(reactionIcon),
                         contentDescription = null,
                         colorFilter = ColorFilter.tint(color = AppTheme.extraColorScheme.onSurfaceVariantAlt2),
                     )

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,18 +15,21 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.librenostr.android.R
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.theme.AppTheme
+import net.primal.android.theme.withPixelTheme
 
 @Composable
 fun NewPostFloatingActionButton(onNewPostClick: () -> Unit) {
+    val buttonShape = CircleShape.withPixelTheme()
     val tokens = AppTheme.outkastTokens
     Box(
         modifier = Modifier
             .size(48.dp)
-            .clip(CircleShape)
+            .clip(buttonShape)
             .background(
                 brush = Brush.linearGradient(listOf(tokens.accent, tokens.accentSecondary)),
-                shape = CircleShape,
+                shape = buttonShape,
             )
             .clickable(onClick = onNewPostClick),
         contentAlignment = Alignment.Center,

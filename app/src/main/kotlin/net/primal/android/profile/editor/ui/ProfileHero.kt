@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.librenostr.android.R
+import net.primal.android.core.compose.icons.withPixelTheme
 import net.primal.android.imageedit.ui.rememberPhotoEditGate
 import net.primal.android.theme.AppTheme
 
@@ -139,7 +140,7 @@ private fun AvatarBox(modifier: Modifier, avatarUri: Uri?) {
             )
         } else {
             Image(
-                painter = painterResource(id = R.drawable.default_avatar),
+                painter = painterResource(id = R.drawable.default_avatar).withPixelTheme(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
             )

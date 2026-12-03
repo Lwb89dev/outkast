@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,6 +35,7 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import net.primal.android.core.compose.PrimalScaffold
 import net.primal.android.core.compose.UniversalAvatarThumbnail
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.core.compose.runtime.DisposableLifecycleObserverEffect
 import net.primal.android.deck.DeckContract.MoveDirection
 import net.primal.android.deck.DeckContract.UiEvent

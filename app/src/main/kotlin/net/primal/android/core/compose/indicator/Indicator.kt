@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.systemGestureExclusion
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.primal.android.core.compose.animatableSaver
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.theme.AppTheme
 
 internal const val SHOW_NOTICE_DURATION_TIME_IN_MILLIS = 3000L

@@ -1,15 +1,19 @@
 package net.primal.android.thread.articles.details.ui.rendering
 
+import android.graphics.Typeface
 import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.res.ResourcesCompat
 import androidx.viewpager.widget.ViewPager.LayoutParams
 import com.librenostr.android.R
 import io.noties.markwon.Markwon
@@ -30,6 +34,11 @@ fun MarkdownRenderer(
     val menuItemLabelComment = stringResource(R.string.article_details_highlight_toolbar_comment)
     val menuItemLabelCopy = stringResource(R.string.article_details_highlight_toolbar_copy)
     val defaultTextColor = AppTheme.extraColorScheme.onBrand.toArgb()
+    val context = LocalContext.current
+    val isPixelTheme = AppTheme.isPixelTheme
+    val pixelTypeface = remember(context, isPixelTheme) {
+        if (isPixelTheme) ResourcesCompat.getFont(context, R.font.departure_mono_regular) else null
+    }
     AndroidView(
         modifier = modifier,
         factory = { context ->
@@ -96,6 +105,7 @@ fun MarkdownRenderer(
             }
         },
         update = { textView ->
+            textView.typeface = pixelTypeface ?: Typeface.DEFAULT
             textView.setTextColor(defaultTextColor)
             markwon.setMarkdown(textView, markdown)
         },

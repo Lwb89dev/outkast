@@ -30,7 +30,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -93,6 +92,7 @@ import androidx.compose.ui.unit.sp
 import com.librenostr.android.R
 import kotlin.math.abs
 import kotlinx.coroutines.launch
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.core.compose.icons.PrimalIcons
 import net.primal.android.core.compose.icons.OutkastNavigationIcons
 import net.primal.android.core.compose.icons.primaliconpack.Close
@@ -102,6 +102,7 @@ import net.primal.android.explore.search.SearchContract
 import net.primal.android.explore.search.SearchViewModel
 import net.primal.android.explore.search.ui.UserProfileListItem
 import net.primal.android.theme.AppTheme
+import net.primal.android.theme.withPixelTheme
 import net.primal.domain.links.CdnImage
 
 private val WIPE_BAR_WIDTH = 20.dp
@@ -368,12 +369,12 @@ private fun HomeSearchBar(
     val accent = AppTheme.outkastTokens.accent
     val onSurface = AppTheme.colorScheme.onSurface
     val panelVisible = active && suggestionsVisible
-    val barShape = if (panelVisible) {
+    val barShape = (if (panelVisible) {
         RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = 0.dp, bottomEnd = 0.dp)
     } else {
         CircleShape
-    }
-    val panelShape = RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp)
+    }).withPixelTheme()
+    val panelShape = RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp).withPixelTheme()
     val glassBrush = Brush.verticalGradient(
         colors = listOf(
             accent.copy(alpha = 0.10f),

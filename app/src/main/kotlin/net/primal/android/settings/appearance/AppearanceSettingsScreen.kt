@@ -16,11 +16,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -43,16 +44,18 @@ import com.librenostr.android.R
 import net.primal.android.core.compose.PrimalScaffold
 import net.primal.android.core.compose.PrimalSwitch
 import net.primal.android.core.compose.PrimalTopAppBar
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.core.compose.icons.PrimalIcons
 import net.primal.android.core.compose.icons.primaliconpack.ArrowBack
 import net.primal.android.core.compose.icons.primaliconpack.DarkMode
+import net.primal.android.core.compose.icons.withPixelTheme
 import net.primal.android.core.compose.preview.PrimalPreview
 import net.primal.android.core.compose.settings.SettingsItem
 import net.primal.android.settings.appearance.AppearanceSettingsContract.UiEvent
 import net.primal.android.theme.AppTheme
 import net.primal.android.theme.domain.PrimalTheme
+import net.primal.android.theme.pixelated
 
-// 4x2 grid for the current 8 themes, per explicit design decision.
 private const val THEME_GRID_COLUMNS = 2
 
 @Composable
@@ -99,7 +102,8 @@ fun AppearanceSettingsScreen(
                     .background(color = AppTheme.colorScheme.surfaceVariant)
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .imePadding(),
+                    .imePadding()
+                    .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.Top,
                 horizontalAlignment = Alignment.Start,
             ) {
@@ -196,6 +200,7 @@ private fun ThemeBox(
     selectedThemeName: String?,
     onThemeChange: (String) -> Unit,
 ) {
+    val displayName = stringResource(primalTheme.displayNameRes)
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -228,11 +233,11 @@ private fun ThemeBox(
 
         Box(
             modifier = Modifier
-                .clip(AppTheme.shapes.small)
+                .clip(primalTheme.shapes.small)
                 .border(
                     width = 1.dp,
                     brush = borderBrush,
-                    shape = AppTheme.shapes.small,
+                    shape = primalTheme.shapes.small,
                 )
                 .clickable { onThemeChange(primalTheme.themeName) }
                 .background(color = primalTheme.colorScheme.background)
@@ -265,9 +270,9 @@ private fun ThemeBox(
 
         Text(
             modifier = Modifier.padding(top = 8.dp),
-            text = primalTheme.displayName,
+            text = displayName,
             fontWeight = FontWeight.W400,
-            fontSize = 13.sp,
+            fontSize = if (primalTheme.isPixelTheme) 12.sp else 13.sp,
             lineHeight = 16.sp,
             textAlign = TextAlign.Center,
             color = AppTheme.extraColorScheme.onSurfaceVariantAlt2,
@@ -277,7 +282,8 @@ private fun ThemeBox(
 
 @Composable
 private fun ThemePaletteIcon(modifier: Modifier = Modifier, primalTheme: PrimalTheme) {
-    val iconShape = RoundedCornerShape(14.dp)
+    val roundedShape = RoundedCornerShape(14.dp)
+    val iconShape = if (primalTheme.isPixelTheme) roundedShape.pixelated() else roundedShape
 
     Box(
         modifier = modifier
@@ -297,9 +303,9 @@ private fun ThemePaletteIcon(modifier: Modifier = Modifier, primalTheme: PrimalT
             modifier = Modifier
                 .size(32.dp)
                 .align(Alignment.Center),
-            painter = painterResource(id = primalTheme.logoId),
+            painter = painterResource(id = primalTheme.logoId).withPixelTheme(enabled = primalTheme.isPixelTheme),
             colorFilter = ColorFilter.tint(primalTheme.colorScheme.onPrimary),
-            contentDescription = primalTheme.displayName,
+            contentDescription = stringResource(primalTheme.displayNameRes),
         )
         Box(
             modifier = Modifier

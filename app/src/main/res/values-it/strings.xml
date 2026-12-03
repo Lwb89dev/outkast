@@ -714,6 +714,8 @@
     <string name="settings_notifications_enable_push_notifications_description">Ricevi notifiche di sistema da OUTKAST. Puoi configurarle anche nelle impostazioni di sistema.</string>
     <string name="settings_appearance_title">Aspetto</string>
     <string name="settings_appearance_theme_section_title">Tema</string>
+    <string name="settings_appearance_theme_pixel_dark">OUTKASTretrò Scuro</string>
+    <string name="settings_appearance_theme_pixel_light">OUTKASTretrò Chiaro</string>
     <string name="settings_appearance_auto_adjust_dark_mode">Adatta automaticamente il tema scuro</string>
     <string name="settings_appearance_auto_adjust_dark_mode_hint">Imposta automaticamente il tema scuro in base alle impostazioni schermo del dispositivo.</string>
     <string name="settings_appearance_font_section_title">Carattere</string>

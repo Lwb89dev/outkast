@@ -36,7 +36,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -91,6 +90,7 @@ import net.primal.android.core.compose.UniversalAvatarThumbnail
 import net.primal.android.core.compose.bubble.AnchorHandle
 import net.primal.android.core.compose.bubble.AnchoredBubble
 import net.primal.android.core.compose.bubble.BubblePlacement
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.core.compose.icons.PrimalIcons
 import net.primal.android.core.compose.icons.OutkastNavigationIcons
 import net.primal.android.core.compose.icons.primaliconpack.Bookmarks
@@ -120,6 +120,7 @@ import net.primal.android.main.notifications.NotificationsContract
 import net.primal.android.main.notifications.NotificationsTopAppBar
 import net.primal.android.main.notifications.NotificationsViewModel
 import net.primal.android.theme.AppTheme
+import net.primal.android.theme.withPixelTheme
 import net.primal.android.main.reads.ArticleFeedTopAppBar
 import net.primal.android.main.reads.ReadsContent
 import net.primal.android.main.reads.ReadsScreenContract
@@ -933,7 +934,7 @@ private fun OutkastPortalHandle(
 ) {
     val tokens = AppTheme.outkastTokens
     val haptic = LocalHapticFeedback.current
-    val pillShape = CircleShape
+    val pillShape = CircleShape.withPixelTheme()
     // Dragging along the portal runs through the worlds for fast navigation, dragging up opens
     // Orbit, a tap opens Orbit, and a long-press jumps straight to the account switcher.
     val portalSwipeModifier = rememberOutkastPortalSwipeModifier(

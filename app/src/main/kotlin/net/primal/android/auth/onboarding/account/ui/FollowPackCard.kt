@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +41,7 @@ import net.primal.android.core.compose.PrimalAsyncImage
 import net.primal.android.core.compose.PrimalDarkTextColor
 import net.primal.android.core.compose.PrimalSecondaryTextColor
 import net.primal.android.core.compose.button.PrimalFilledButton
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.theme.AppTheme
 import net.primal.domain.links.CdnImage
 

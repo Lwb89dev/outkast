@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import net.primal.android.core.compose.icons.rememberIconPainter
 
 @Composable
 fun IconText(
@@ -145,7 +146,7 @@ private fun buildIconInlineTextContent(
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            imageVector = icon,
+            painter = rememberIconPainter(icon),
             contentDescription = iconContentDescription,
             colorFilter = if (iconTintColor != null) {
                 ColorFilter.tint(color = iconTintColor)

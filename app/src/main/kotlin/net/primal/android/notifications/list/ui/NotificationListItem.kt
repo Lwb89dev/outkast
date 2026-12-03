@@ -37,6 +37,7 @@ import net.primal.android.core.compose.AvatarThumbnailsRow
 import net.primal.android.core.compose.NostrUserText
 import net.primal.android.core.compose.WrappedContentWithSuffix
 import net.primal.android.core.compose.asBeforeNowFormat
+import net.primal.android.core.compose.icons.withPixelTheme
 import net.primal.android.core.compose.notifications.toImagePainter
 import net.primal.android.core.compose.preview.PrimalPreview
 import net.primal.android.core.ext.openUriSafely
@@ -247,7 +248,7 @@ private fun NotificationIconAndExtraStats(icon: Painter, notifications: List<Not
                 modifier = Modifier
                     .padding(top = 12.dp)
                     .size(32.dp),
-                painter = icon,
+                painter = icon.withPixelTheme(),
                 contentDescription = null,
             )
         }

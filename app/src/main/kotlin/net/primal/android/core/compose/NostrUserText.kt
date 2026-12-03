@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,6 +37,7 @@ import androidx.compose.ui.unit.isUnspecified
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.flowOf
 import net.primal.android.LocalNip05VerificationService
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.core.compose.icons.PrimalIcons
 import net.primal.android.core.compose.icons.primaliconpack.PrimalBadgeAqua
 import net.primal.android.core.compose.icons.primaliconpack.PrimalBadgeBlue
@@ -51,6 +51,7 @@ import net.primal.android.core.compose.icons.primaliconpack.PrimalBadgeTeal
 import net.primal.android.core.compose.icons.primaliconpack.Verified
 import net.primal.android.core.compose.preview.PrimalPreview
 import net.primal.android.core.utils.isPrimalIdentifier
+import net.primal.android.core.compose.icons.rememberIconPainter
 import net.primal.android.theme.AppTheme
 import net.primal.android.theme.domain.PrimalTheme
 import net.primal.domain.profile.Nip05VerificationStatus
@@ -137,7 +138,7 @@ fun NostrUserText(
                             radius = size.minDimension / 4.0f,
                         )
                     },
-                imageVector = PrimalIcons.Verified,
+                painter = rememberIconPainter(PrimalIcons.Verified),
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(color = badgeColor),
             )

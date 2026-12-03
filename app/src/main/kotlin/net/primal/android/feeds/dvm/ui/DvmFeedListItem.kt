@@ -50,6 +50,7 @@ import net.primal.android.core.compose.icons.primaliconpack.FeedLikes
 import net.primal.android.core.compose.icons.primaliconpack.FeedLikesFilled
 import net.primal.android.core.compose.icons.primaliconpack.FeedZaps
 import net.primal.android.core.compose.icons.primaliconpack.FeedZapsFilled
+import net.primal.android.core.compose.icons.withPixelTheme
 import net.primal.android.core.errors.UiError
 import net.primal.android.feeds.dvm.DvmFeedListItemContract
 import net.primal.android.feeds.dvm.DvmFeedListItemViewModel
@@ -270,7 +271,7 @@ fun DvmFeedThumbnail(
                     .size(20.dp),
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.primal_wave_logo_winter),
+                    painter = painterResource(id = R.drawable.primal_wave_logo_winter).withPixelTheme(),
                     contentDescription = null,
                     modifier = Modifier
                         .clip(CircleShape)
@@ -289,7 +290,7 @@ private fun CreatedByPrimalRow() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(
-            painter = painterResource(id = R.drawable.primal_wave_logo_winter),
+            painter = painterResource(id = R.drawable.primal_wave_logo_winter).withPixelTheme(),
             contentDescription = null,
             modifier = Modifier.size(18.dp),
         )

@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.librenostr.android.R
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.emoji.model.CustomEmoji
 import net.primal.android.emoji.model.EmojiPack
 import net.primal.android.emoji.ui.CustomEmojiImage

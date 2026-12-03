@@ -33,7 +33,6 @@ import androidx.compose.material.icons.outlined.RotateRight
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -57,6 +56,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.librenostr.android.R
 import java.util.Locale
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.imageedit.domain.Adjustments
 import net.primal.android.imageedit.domain.CropShape
 import net.primal.android.imageedit.domain.EditFilter

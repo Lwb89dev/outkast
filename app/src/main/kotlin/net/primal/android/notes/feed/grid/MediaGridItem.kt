@@ -3,7 +3,6 @@ package net.primal.android.notes.feed.grid
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +19,7 @@ import net.primal.android.core.activity.LocalPrimalTheme
 import net.primal.android.core.compose.InfiniteLottieAnimation
 import net.primal.android.core.compose.PrimalImage
 import net.primal.android.core.compose.attachment.model.isMediaUri
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.core.compose.icons.PrimalIcons
 import net.primal.android.core.compose.icons.primaliconpack.MediaGalleryFilled
 import net.primal.android.core.compose.icons.primaliconpack.MediaVideoFilled

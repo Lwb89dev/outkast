@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.librenostr.android.R
 import net.primal.android.core.compose.IconText
 import net.primal.android.core.compose.foundation.isAppInDarkPrimalTheme
+import net.primal.android.core.compose.icons.withPixelTheme
 import net.primal.android.theme.AppTheme
 import net.primal.domain.links.EventUriType
 
@@ -41,7 +42,7 @@ fun TopLevelDomainText(modifier: Modifier, eventUriType: EventUriType) {
                 modifier = Modifier
                     .padding(end = 8.dp)
                     .size(18.dp),
-                painter = painterResource(iconResId),
+                painter = painterResource(iconResId).withPixelTheme(),
                 contentDescription = null,
             )
         }

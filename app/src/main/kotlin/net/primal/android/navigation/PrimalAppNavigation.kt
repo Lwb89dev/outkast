@@ -935,7 +935,7 @@ private fun NavGraphBuilder.welcome(route: String, navController: NavController)
         },
     ) {
         LockToOrientationPortrait()
-        PrimalTheme(PrimalTheme.OutkastDark) {
+        AuthenticationTheme {
             ApplyEdgeToEdge(isDarkTheme = false)
             WelcomeScreen(
                 callbacks = WelcomeContract.ScreenCallbacks(
@@ -945,6 +945,12 @@ private fun NavGraphBuilder.welcome(route: String, navController: NavController)
             )
         }
     }
+
+@Composable
+private fun AuthenticationTheme(content: @Composable () -> Unit) {
+    val theme = if (AppTheme.isPixelTheme) PrimalTheme.OutkastPixelDark else PrimalTheme.OutkastDark
+    PrimalTheme(primalTheme = theme, content = content)
+}
 
 private fun NavGraphBuilder.login(route: String, navController: NavController) =
     composable(
@@ -964,7 +970,7 @@ private fun NavGraphBuilder.login(route: String, navController: NavController) =
     ) {
         val viewModel: LoginViewModel = hiltViewModel(it)
         LockToOrientationPortrait()
-        PrimalTheme(PrimalTheme.OutkastDark) {
+        AuthenticationTheme {
             ApplyEdgeToEdge(isDarkTheme = false)
             LoginScreen(
                 viewModel = viewModel,
@@ -984,7 +990,7 @@ private fun NavGraphBuilder.relayOnboarding(route: String, navController: NavCon
     ) {
         val viewModel: RelayOnboardingViewModel = hiltViewModel(it)
         LockToOrientationPortrait()
-        PrimalTheme(PrimalTheme.OutkastDark) {
+        AuthenticationTheme {
             ApplyEdgeToEdge(isDarkTheme = false)
             RelayOnboardingScreen(
                 viewModel = viewModel,
@@ -1000,7 +1006,7 @@ private fun NavGraphBuilder.orbotOnboarding(route: String, navController: NavCon
         exitTransition = { slideOutHorizontally(targetOffsetX = { -it }) },
     ) {
         LockToOrientationPortrait()
-        PrimalTheme(PrimalTheme.OutkastDark) {
+        AuthenticationTheme {
             ApplyEdgeToEdge(isDarkTheme = false)
             OrbotOnboardingScreen(onComplete = { navController.navigateToHome() })
         }
@@ -1029,7 +1035,7 @@ private fun NavGraphBuilder.onboarding(route: String, navController: NavControll
         val viewModel: OnboardingViewModel = hiltViewModel(it)
 
         LockToOrientationPortrait()
-        PrimalTheme(PrimalTheme.OutkastDark) {
+        AuthenticationTheme {
             ApplyEdgeToEdge(isDarkTheme = false)
             OnboardingScreen(
                 viewModel = viewModel,

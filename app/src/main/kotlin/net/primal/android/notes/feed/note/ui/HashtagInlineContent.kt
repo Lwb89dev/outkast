@@ -14,6 +14,7 @@ import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.unit.em
 import com.librenostr.android.R
+import net.primal.android.core.compose.icons.withPixelTheme
 import net.primal.android.notes.feed.model.NOSTR_HASHTAG_INLINE_CONTENT_ID
 
 private val NostrPurple = Color(0xFF8B5CF6)
@@ -31,7 +32,7 @@ fun rememberHashtagInlineContent(): Map<String, InlineTextContent> =
                 ),
             ) {
                 Image(
-                    painter = painterResource(R.drawable.nostr_hashtag_ostrich),
+                    painter = painterResource(R.drawable.nostr_hashtag_ostrich).withPixelTheme(),
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Fit,

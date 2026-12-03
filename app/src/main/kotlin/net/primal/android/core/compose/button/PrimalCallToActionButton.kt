@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import net.primal.android.core.compose.icons.rememberIconPainter
 import net.primal.android.core.compose.preview.PrimalPreview
 import net.primal.android.theme.AppTheme
 import net.primal.android.theme.domain.PrimalTheme
@@ -84,7 +85,7 @@ fun PrimalCallToActionButton(
             modifier = Modifier
                 .size(36.dp)
                 .align(CenterVertically),
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            painter = rememberIconPainter(Icons.AutoMirrored.Filled.KeyboardArrowRight),
             contentDescription = null,
             colorFilter = ColorFilter.tint(color = AppTheme.extraColorScheme.onSurfaceVariantAlt1),
         )

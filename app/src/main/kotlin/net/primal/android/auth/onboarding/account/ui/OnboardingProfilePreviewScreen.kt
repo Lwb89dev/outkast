@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -65,10 +64,12 @@ import net.primal.android.core.compose.PrimalScaffold
 import net.primal.android.core.compose.PrimalSecondaryTextColor
 import net.primal.android.core.compose.PrimalTopAppBar
 import net.primal.android.core.compose.SnackbarErrorHandler
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.core.compose.icons.PrimalIcons
 import net.primal.android.core.compose.icons.primaliconpack.ArrowBack
 import net.primal.android.core.compose.icons.primaliconpack.AvatarDefault
 import net.primal.android.core.compose.icons.primaliconpack.CheckCircleOutline
+import net.primal.android.core.compose.icons.rememberIconPainter
 import net.primal.android.core.compose.preview.PrimalPreview
 import net.primal.android.core.compose.primalGradientBrush
 import net.primal.android.theme.AppTheme
@@ -500,7 +501,7 @@ private fun ProfileCreatedSuccessBox(
             verticalArrangement = Arrangement.spacedBy(space = 16.dp),
         ) {
             Image(
-                imageVector = PrimalIcons.CheckCircleOutline,
+                painter = rememberIconPainter(PrimalIcons.CheckCircleOutline),
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(color = PrimalDarkTextColor),
                 modifier = Modifier.padding(start = 26.dp, end = 22.dp),

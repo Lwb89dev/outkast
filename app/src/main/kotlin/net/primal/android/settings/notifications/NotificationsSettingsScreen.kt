@@ -43,6 +43,7 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.librenostr.android.R
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
@@ -281,7 +282,7 @@ private fun NotificationEventFilterRow(
             .padding(horizontal = 16.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        androidx.compose.material3.Icon(
+        Icon(
             modifier = Modifier.size(26.dp),
             imageVector = icon,
             contentDescription = null,
@@ -361,7 +362,7 @@ private fun NotificationSettingsRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            androidx.compose.material3.Icon(
+            Icon(
                 modifier = Modifier.size(28.dp),
                 imageVector = icon,
                 contentDescription = null,

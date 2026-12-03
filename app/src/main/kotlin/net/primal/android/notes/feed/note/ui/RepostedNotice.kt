@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.librenostr.android.R
 import net.primal.android.core.compose.icons.PrimalIcons
 import net.primal.android.core.compose.icons.primaliconpack.FeedReposts
+import net.primal.android.core.compose.icons.rememberIconPainter
 import net.primal.android.theme.AppTheme
 
 @Composable
@@ -39,7 +40,7 @@ fun RepostedNotice(
     ) {
         Image(
             modifier = Modifier.size(16.dp),
-            imageVector = PrimalIcons.FeedReposts,
+            painter = rememberIconPainter(PrimalIcons.FeedReposts),
             contentDescription = null,
             colorFilter = ColorFilter.tint(color = contentColor),
         )

@@ -18,7 +18,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,6 +46,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.librenostr.android.R
 import kotlin.math.roundToInt
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.imageedit.domain.Crop
 import net.primal.android.imageedit.domain.CropHandle
 import net.primal.android.imageedit.domain.CropTool
