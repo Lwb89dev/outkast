@@ -7,20 +7,30 @@ on:
         description: "zsp version to be used to publish the event"
         required: true
         default: '2.0.1'
+      zsp-sha256:
+        description: "SHA-256 of that version's linux-amd64 binary"
+        required: true
+        default: '1ef5373f8ecd9ba63d2c3fab98abb0d31b2244a2aac31b3749fb205c7d5f5b38'
+
+permissions:
+  contents: read
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Download & install zsp
         env:
           ZSP_VERSION: ${{ inputs.zsp-version }}
+          ZSP_SHA256: ${{ inputs.zsp-sha256 }}
         run: |
           [[ "$ZSP_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           curl -fsSL "https://github.com/zapstore/zsp/releases/download/v${ZSP_VERSION}/zsp-${ZSP_VERSION}-linux-amd64" -o zsp
+          # This binary is handed the key that signs releases, so it has to be the expected one.
+          echo "$ZSP_SHA256  zsp" | sha256sum --check
           sudo install -m 0755 zsp /usr/local/bin/zsp
 
       - name: Publish to Zapstore

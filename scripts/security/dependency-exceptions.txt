@@ -1,0 +1,5 @@
+# Advisories that do not block the build, one per line: the advisory id, then why.
+# Remove a line as soon as the library can be raised past the fixed version.
+
+# Guava, out of memory when Java-deserializing its collections. The app never deserializes Java objects.
+GHSA-xxph-c9ww-hj94 unreachable: no Java deserialization of untrusted data
