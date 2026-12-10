@@ -15,6 +15,10 @@ interface PrivateThreadReplyDao {
     @Query("SELECT * FROM PrivateThreadReplyData WHERE ownerId = :ownerId ORDER BY createdAt ASC")
     fun observeAllByOwnerId(ownerId: String): Flow<List<PrivateThreadReplyData>>
 
+    /** Across every account on this device: none of them should name another's private reply in public. */
+    @Query("SELECT EXISTS(SELECT 1 FROM PrivateThreadReplyData WHERE eventId IN (:eventIds))")
+    suspend fun containsAny(eventIds: List<String>): Boolean
+
     @Query("DELETE FROM PrivateThreadReplyData WHERE ownerId = :ownerId")
     suspend fun deleteAllByOwnerId(ownerId: String)
 }

@@ -307,7 +307,8 @@ private fun MediaGalleryBottomBar(
     noteCallbacks: NoteCallbacks,
     noteEventPublisher: (NoteContract.UiEvent) -> Unit,
 ) {
-    if (note == null) return
+    // Every action here is public. On a private reply they would answer it, or point at it, in the open.
+    if (note == null || note.isPrivate) return
     AnimatedVisibility(
         visible = visible,
         enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
@@ -373,7 +374,6 @@ private fun MediaGalleryActionsBar(
         FeedNoteActionsRow(
             modifier = Modifier.fillMaxWidth(),
             eventStats = note.stats,
-            showBookmark = !note.isPrivate,
             isBookmarked = note.isBookmarked,
             onPostAction = onPostAction,
             onPostLongPressAction = onPostLongPressAction,

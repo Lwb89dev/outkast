@@ -5,9 +5,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import net.primal.android.messages.security.Nip17TransportImpl
 import net.primal.android.networking.di.PrimalCacheApiClient
 import net.primal.android.nostr.notary.NostrNotary
-import net.primal.android.messages.security.Nip17TransportImpl
 import net.primal.core.caching.MediaCacher
 import net.primal.core.networking.primal.PrimalApiClient
 import net.primal.data.repository.factory.PrimalRepositoryFactory
@@ -22,6 +22,7 @@ import net.primal.domain.global.CachingImportRepository
 import net.primal.domain.links.EventUriRepository
 import net.primal.domain.messages.ChatRepository
 import net.primal.domain.messages.Nip17Transport
+import net.primal.domain.messages.PrivateReplyRegistry
 import net.primal.domain.mutes.MutedItemRepository
 import net.primal.domain.nostr.cryptography.MessageCipher
 import net.primal.domain.nostr.cryptography.NostrEventSignatureHandler
@@ -66,6 +67,9 @@ object CachingRepositoriesModule {
     fun providesCachingImporterRepository(): CachingImportRepository {
         return PrimalRepositoryFactory.createCachingImportRepository()
     }
+
+    @Provides
+    fun providePrivateReplyRegistry(): PrivateReplyRegistry = PrimalRepositoryFactory.createPrivateReplyRegistry()
 
     @Provides
     @Singleton

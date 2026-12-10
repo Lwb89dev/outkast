@@ -158,5 +158,6 @@ class NostrNotarySignerResponseTest {
                 every { isRemoteSignerCredential(any()) } returns false
             },
             nostrEncryptionService = mockk<NostrEncryptionService>(relaxed = true),
+            privateReplies = { false },
         )
 }

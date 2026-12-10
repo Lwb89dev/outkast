@@ -24,6 +24,7 @@ import net.primal.data.repository.fetch.FetchCoordinator
 import net.primal.data.repository.fetch.SessionSyncRelayGate
 import net.primal.data.repository.importer.CachingImportRepositoryImpl
 import net.primal.data.repository.messages.ChatRepositoryImpl
+import net.primal.data.repository.messages.PrivateReplyRegistryImpl
 import net.primal.data.repository.messages.processors.MessagesProcessor
 import net.primal.data.repository.mute.MutedItemRepositoryImpl
 import net.primal.data.repository.nip05.Nip05HttpClient
@@ -43,6 +44,7 @@ import net.primal.domain.global.CachingImportRepository
 import net.primal.domain.links.EventUriRepository
 import net.primal.domain.messages.ChatRepository
 import net.primal.domain.messages.Nip17Transport
+import net.primal.domain.messages.PrivateReplyRegistry
 import net.primal.domain.mutes.MutedItemRepository
 import net.primal.domain.nostr.cryptography.MessageCipher
 import net.primal.domain.nostr.relay.RelayEventQuerier
@@ -115,6 +117,13 @@ abstract class CommonRepositoryFactory {
             importApi = null,
             broadcastApi = null,
             invalidationTracker = feedSpecInvalidationTracker,
+        )
+    }
+
+    fun createPrivateReplyRegistry(): PrivateReplyRegistry {
+        return PrivateReplyRegistryImpl(
+            dispatcherProvider = dispatcherProvider,
+            database = resolveCachingDatabase(),
         )
     }
 

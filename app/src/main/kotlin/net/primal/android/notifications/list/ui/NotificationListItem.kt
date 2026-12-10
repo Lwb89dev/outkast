@@ -6,8 +6,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Badge
@@ -216,15 +218,21 @@ private fun NotificationContent(
                 noteCallbacks = noteCallbacks,
             )
 
-            FeedNoteActionsRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 16.dp)
-                    .padding(end = 16.dp),
-                eventStats = actionPost.stats,
-                onPostAction = onPostAction,
-                onPostLongPressAction = onPostLongPressAction,
-            )
+            // Every action in this row is public, so a private reply gets none: tapping it opens the
+            // thread, where it can be answered privately.
+            if (!actionPost.isPrivate) {
+                FeedNoteActionsRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp)
+                        .padding(end = 16.dp),
+                    eventStats = actionPost.stats,
+                    onPostAction = onPostAction,
+                    onPostLongPressAction = onPostLongPressAction,
+                )
+            } else {
+                Spacer(modifier = Modifier.height(16.dp))
+            }
         }
     }
 }

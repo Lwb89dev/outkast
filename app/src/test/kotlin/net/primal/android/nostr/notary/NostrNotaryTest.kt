@@ -43,6 +43,7 @@ class NostrNotaryTest {
             contentResolver = mockk<ContentResolver>(relaxed = true),
             credentialsStore = credentialsStore,
             nostrEncryptionService = mockk<NostrEncryptionService>(relaxed = true),
+            privateReplies = { false },
         )
 
     @Test

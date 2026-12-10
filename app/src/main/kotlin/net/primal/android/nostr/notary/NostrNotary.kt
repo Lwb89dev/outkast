@@ -13,10 +13,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import net.primal.android.core.serialization.json.NostrNotaryJson
 import net.primal.android.networking.UserAgentProvider
+import net.primal.android.signer.SIGNABLE_EVENT_KIND_VALUES
 import net.primal.android.signer.client.AmberSignResult
 import net.primal.android.signer.client.decryptNip44WithAmber
 import net.primal.android.signer.client.encryptNip44WithAmber
@@ -37,9 +39,9 @@ import net.primal.data.account.signer.remote.model.RemoteSignerMethodType
 import net.primal.data.account.signer.remote.model.withoutPubKey
 import net.primal.data.account.signer.remote.requestAndAwait
 import net.primal.domain.global.ContentAppSettings
+import net.primal.domain.messages.PrivateReplyRegistry
 import net.primal.domain.nostr.ContentMetadata
 import net.primal.domain.nostr.NostrEvent
-import net.primal.android.signer.SIGNABLE_EVENT_KIND_VALUES
 import net.primal.domain.nostr.NostrEventKind
 import net.primal.domain.nostr.NostrUnsignedEvent
 import net.primal.domain.nostr.asClientTag
@@ -60,12 +62,28 @@ import net.primal.domain.nostr.cryptography.utils.toNpub
 import net.primal.domain.nostr.zaps.ZapTarget
 import net.primal.domain.nostr.zaps.toTags
 
+private val REFERENCE_TAGS = setOf("e", "E", "q")
+
+/** Lists such as bookmarks are left out: one that already holds such an id must stay editable. */
+private val PUBLIC_INTERACTION_KINDS = setOf(
+    NostrEventKind.ShortTextNote,
+    NostrEventKind.ShortTextNoteRepost,
+    NostrEventKind.GenericRepost,
+    NostrEventKind.Reaction,
+    NostrEventKind.Comment,
+    NostrEventKind.PollResponse,
+    NostrEventKind.ZapRequest,
+    NostrEventKind.Highlight,
+    NostrEventKind.Reporting,
+).map { it.value }.toSet()
+
 @Singleton
 class NostrNotary @Inject constructor(
     private val dispatchers: DispatcherProvider,
     private val contentResolver: ContentResolver,
     private val credentialsStore: CredentialsStore,
     private val nostrEncryptionService: NostrEncryptionService,
+    private val privateReplies: PrivateReplyRegistry,
 ) : NostrEventSignatureHandler {
 
     private val scope = CoroutineScope(dispatchers.main())
@@ -82,6 +100,11 @@ class NostrNotary @Inject constructor(
         if (unsignedNostrEvent.kind in BLOCKED_PRIMAL_AUTH_KINDS) {
             Napier.d { "Skipping leftover LibreNostr cache/wallet kind ${unsignedNostrEvent.kind}" }
             return SignResult.Rejected(SigningRejectedException())
+        }
+
+        if (unsignedNostrEvent.namesAPrivateReplyInPublic()) {
+            Napier.w { "Refused to sign a public kind ${unsignedNostrEvent.kind} event naming a private reply." }
+            return SignResult.Rejected(SigningRejectedException("A private reply cannot be referred to in public."))
         }
 
         val isPromptBasedSigner = isExternalSigner(unsignedNostrEvent.pubKey) ||
@@ -102,6 +125,20 @@ class NostrNotary @Inject constructor(
             isPromptBasedSigner -> checkSignerAnswer(request = unsignedNostrEvent, answer = result)
             else -> SignResult.Signed(result)
         }
+    }
+
+    /**
+     * A private reply exists only inside gift wraps. A public reply, quote, repost, reaction or zap
+     * naming it would answer in the open, or announce that the exchange happened. This is checked
+     * here, where every such event has to pass, and not only on the screens that offer the actions.
+     */
+    private suspend fun NostrUnsignedEvent.namesAPrivateReplyInPublic(): Boolean {
+        if (kind !in PUBLIC_INTERACTION_KINDS) return false
+        val referenced = tags.mapNotNull { tag ->
+            val name = (tag.getOrNull(0) as? JsonPrimitive)?.content
+            if (name in REFERENCE_TAGS) (tag.getOrNull(1) as? JsonPrimitive)?.content else null
+        }
+        return referenced.isNotEmpty() && privateReplies.containsAny(referenced)
     }
 
     private suspend fun askTheExternalSigner(request: NostrUnsignedEvent): SignResult =
