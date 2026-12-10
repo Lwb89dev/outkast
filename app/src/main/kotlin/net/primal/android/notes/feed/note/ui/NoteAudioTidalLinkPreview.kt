@@ -18,9 +18,10 @@ import net.primal.android.theme.AppTheme
 import net.primal.domain.links.EventUriType
 
 private val TIDAL_HOSTS = setOf("listen.tidal.com", "tidal.com", "embed.tidal.com")
+private val TIDAL_TYPE = Regex("^[a-z]+$")
 private val TIDAL_ID = Regex("^[a-zA-Z0-9_-]+$")
 
-private fun String.convertToTidalEmbedUrl(): String? {
+internal fun String.convertToTidalEmbedUrl(): String? {
     val uri = android.net.Uri.parse(this)
     val host = uri.host?.lowercase() ?: return null
     if (host !in TIDAL_HOSTS) return null
@@ -28,7 +29,7 @@ private fun String.convertToTidalEmbedUrl(): String? {
     if (segments.size < 2) return null
     val type = if (segments[0] == "playlist") "playlists" else segments[0]
     val id = segments[1]
-    if (!TIDAL_ID.matches(id)) return null
+    if (!TIDAL_TYPE.matches(type) || !TIDAL_ID.matches(id)) return null
     return "https://embed.tidal.com/$type/$id"
 }
 

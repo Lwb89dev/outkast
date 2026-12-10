@@ -35,6 +35,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.primal.android.core.ext.openUriSafely
 import net.primal.android.core.webview.WebViewProxyConfigurer
+import net.primal.core.utils.security.UriPolicy
 
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("SetJavaScriptEnabled")
@@ -118,7 +119,12 @@ fun NoteEmbeddedWebPagePreview(
 
                 webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                        uriHandler.openUriSafely(request.url.toString())
+                        // The player never navigates away. A link the user tapped opens outside;
+                        // anything the page does on its own goes nowhere, so a script in an embed
+                        // cannot open a wallet or another app.
+                        if (opensOutside(request.isForMainFrame, request.hasGesture())) {
+                            uriHandler.openUriSafely(request.url.toString())
+                        }
                         return true
                     }
 
@@ -197,7 +203,10 @@ private val SAFE_EMBED_HOSTS = setOf(
     "embed.tidal.com",
 )
 
+internal fun opensOutside(isForMainFrame: Boolean, hasGesture: Boolean) = isForMainFrame && hasGesture
+
 internal fun isSafeEmbedUrl(url: String): Boolean {
+    if (!UriPolicy.isSafeExternalLink(url)) return false
     val uri = android.net.Uri.parse(url)
     if (uri.scheme != "https") return false
     val host = uri.host?.lowercase() ?: return false

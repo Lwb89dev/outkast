@@ -5,26 +5,13 @@ import android.content.Intent
 import androidx.compose.ui.platform.UriHandler
 import androidx.core.net.toUri
 import net.primal.core.utils.runCatching
+import net.primal.core.utils.security.UriPolicy
 
-private val ALLOWED_URI_SCHEMES = setOf(
-    "https",
-    "http",
-    "mailto",
-    "lightning",
-    "bitcoin",
-    "nostr",
-)
-
+/** Whether a link from a note, a profile or an article may be handed to another app. See [UriPolicy]. */
 fun isSafeExternalUri(uri: String): Boolean {
     val parsed = runCatching { uri.toUri() }.getOrNull() ?: return false
-    val scheme = parsed.scheme?.lowercase()
-    if (scheme.isNullOrBlank()) return looksLikeHttpsHost(uri)
-    if (scheme !in ALLOWED_URI_SCHEMES) return false
-    if (scheme == "http" || scheme == "https") {
-        val host = parsed.host ?: return false
-        if (host.isBlank() || host.contains(" ")) return false
-    }
-    return true
+    if (parsed.scheme.isNullOrBlank()) return looksLikeHttpsHost(uri)
+    return UriPolicy.isSafeExternalLink(uri)
 }
 
 private fun looksLikeHttpsHost(uri: String): Boolean {

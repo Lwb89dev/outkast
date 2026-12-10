@@ -25,7 +25,7 @@ private val SPOTIFY_HOSTS = setOf("open.spotify.com", "play.spotify.com")
 private val SPOTIFY_TYPES = setOf("track", "album", "playlist", "episode", "show", "artist")
 private val SPOTIFY_ID = Regex("^[a-zA-Z0-9]+$")
 
-private fun String.convertToSpotifyEmbedUrl(): String? =
+internal fun String.convertToSpotifyEmbedUrl(): String? =
     runCatching {
         val urlComponents = URL(this)
         val host = urlComponents.host.lowercase()
