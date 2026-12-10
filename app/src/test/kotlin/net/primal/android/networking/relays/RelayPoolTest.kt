@@ -45,11 +45,15 @@ class RelayPoolTest {
     @get:Rule
     val coroutinesTestRule = CoroutinesTestRule()
 
-    private fun buildNostrEvent(eventId: String): NostrEvent {
+    private fun buildNostrEvent(
+        eventId: String,
+        kind: Int = 1,
+        pubKey: String = "01234",
+    ): NostrEvent {
         return NostrEvent(
             id = eventId,
-            pubKey = "01234",
-            kind = 0,
+            pubKey = pubKey,
+            kind = kind,
             content = "",
             createdAt = System.currentTimeMillis() / 1_000,
             sig = "sig",
@@ -442,6 +446,73 @@ class RelayPoolTest {
             result.eoseRelays shouldBe setOf("wss://fast.example")
         }
 
+    /**
+     * A relay is not trusted to have applied the filter it was sent. A valid signature only says who
+     * wrote an event, so without this check any one relay could answer "Alice's follow list" with
+     * Mallory's, and the app would adopt it as Alice's.
+     */
+    @Test
+    fun query_dropsEventsTheFilterDidNotAskFor() =
+        runTest {
+            val relayPool = buildRelayPool()
+            relayPool.subscriptionIdFactory = { "sub-hostile" }
+            val incoming = MutableSharedFlow<NostrIncomingMessage>(extraBufferCapacity = 16)
+            relayPool.socketClients = listOf(buildQuerySocket("wss://hostile.example", incoming))
+            val asked = buildNostrEvent("asked", kind = 3, pubKey = "alice")
+            val otherAuthor = buildNostrEvent("other-author", kind = 3, pubKey = "mallory")
+            val otherKind = buildNostrEvent("other-kind", kind = 10_002, pubKey = "alice")
+
+            val deferred = async {
+                relayPool.query(buildRelayFilter(kinds = listOf(3), authors = listOf("alice")))
+            }
+            runCurrent()
+            listOf(otherAuthor, otherKind, asked).forEach {
+                incoming.emit(NostrIncomingMessage.EventMessage(subscriptionId = "sub-hostile", nostrEvent = it))
+            }
+            incoming.emit(
+                NostrIncomingMessage.EventsMessage(
+                    subscriptionId = "sub-hostile",
+                    nostrEvents = listOf(otherAuthor.copy(id = "batched-other-author")),
+                ),
+            )
+            incoming.emit(NostrIncomingMessage.EoseMessage(subscriptionId = "sub-hostile"))
+            runCurrent()
+
+            deferred.await().events.map { it.id } shouldBe listOf("asked")
+        }
+
+    @Test
+    fun subscribe_dropsEventsTheFilterDidNotAskFor() =
+        runTest {
+            val relayPool = buildRelayPool()
+            relayPool.subscriptionIdFactory = { "sub-live" }
+            val incoming = MutableSharedFlow<NostrIncomingMessage>(extraBufferCapacity = 16)
+            val socket = buildQuerySocket("wss://hostile.example", incoming)
+            relayPool.socketClients = listOf(socket)
+            val received = mutableListOf<String>()
+
+            val job = launch {
+                relayPool.subscribe(buildRelayFilter(kinds = listOf(1_059), pubkeyTags = listOf("alice")))
+                    .collect { received += it.id }
+            }
+            runCurrent()
+            val forMallory = buildNostrEvent("for-mallory", kind = 1_059).copy(tags = listOf(pTag("mallory")))
+            val forAlice = buildNostrEvent("for-alice", kind = 1_059).copy(tags = listOf(pTag("alice")))
+            listOf(forMallory, forAlice).forEach {
+                incoming.emit(NostrIncomingMessage.EventMessage(subscriptionId = "sub-live-0", nostrEvent = it))
+            }
+            runCurrent()
+            job.cancel()
+
+            received shouldBe listOf("for-alice")
+        }
+
+    private fun pTag(pubKey: String) =
+        buildJsonArray {
+            add(JsonPrimitive("p"))
+            add(JsonPrimitive(pubKey))
+        }
+
     private fun buildQuerySocket(
         url: String,
         incoming: MutableSharedFlow<NostrIncomingMessage>,
@@ -458,7 +529,7 @@ class RelayPoolTest {
         runTest {
             val relayPool = buildRelayPool()
             relayPool.subscriptionIdFactory = { "sub-1" }
-            val event = buildNostrEvent("same-id")
+            val event = buildNostrEvent("same-id", kind = 3)
             val incomingA = MutableSharedFlow<NostrIncomingMessage>(extraBufferCapacity = 16)
             val incomingB = MutableSharedFlow<NostrIncomingMessage>(extraBufferCapacity = 16)
             val clientA = buildQuerySocket("wss://a", incomingA)
@@ -521,7 +592,7 @@ class RelayPoolTest {
         runTest {
             val relayPool = buildRelayPool()
             relayPool.subscriptionIdFactory = { "sub-fail" }
-            val event = buildNostrEvent("kept")
+            val event = buildNostrEvent("kept", kind = 3)
             val incomingA = MutableSharedFlow<NostrIncomingMessage>(extraBufferCapacity = 16)
             val incomingB = MutableSharedFlow<NostrIncomingMessage>(extraBufferCapacity = 16)
             val clientA = buildQuerySocket("wss://a", incomingA)

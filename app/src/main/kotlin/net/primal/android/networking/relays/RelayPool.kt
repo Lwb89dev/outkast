@@ -397,14 +397,17 @@ class RelayPool(
         val rootSubscriptionId = subscriptionIdFactory()
         if (!tryAcquireSubscription()) return@channelFlow
         val safeFilter = filter.withSafeLimit()
+        val matcher = RelayFilterMatcher(safeFilter)
         clients.forEachIndexed { index, client ->
             val subscriptionId = "$rootSubscriptionId-$index"
             launch {
                 try {
                     client.subscription(subscriptionId = subscriptionId, data = safeFilter).collect { message ->
                         when (message) {
-                            is NostrIncomingMessage.EventMessage -> message.nostrEvent?.let { send(it) }
-                            is NostrIncomingMessage.EventsMessage -> message.nostrEvents.forEach { send(it) }
+                            is NostrIncomingMessage.EventMessage ->
+                                message.nostrEvent?.takeIf(matcher::matches)?.let { send(it) }
+                            is NostrIncomingMessage.EventsMessage ->
+                                message.nostrEvents.filter(matcher::matches).forEach { send(it) }
                             is NostrIncomingMessage.NoticeMessage ->
                                 Napier.w { "NOTICE from ${client.socketUrl}: ${message.message}" }
                             else -> Unit
@@ -646,6 +649,7 @@ class RelayPool(
         onEose: suspend () -> Unit,
         onFailure: suspend (String) -> Unit,
     ) {
+        val matcher = RelayFilterMatcher(filter)
         try {
             withTimeout(timeoutMs) {
                 // Connecting counts against this relay's deadline too. It used to run before the
@@ -661,7 +665,10 @@ class RelayPool(
                         message !is NostrIncomingMessage.EoseMessage
                     }
                     .collect { message ->
-                        if (consumeQueryMessage(message, client, onEvent)) onEose()
+                        val reachedEose = consumeQueryMessage(message, client) { event ->
+                            if (matcher.matches(event)) onEvent(event)
+                        }
+                        if (reachedEose) onEose()
                     }
             }
             // Sent the moment THIS relay reaches its own EOSE, instead of only from the shared
