@@ -47,7 +47,6 @@ import net.primal.android.main.MainViewModel
 import net.primal.android.navigation.navigateToHome
 import net.primal.android.navigation.navigateToLogin
 import net.primal.android.navigation.navigateToNoteEditor
-import net.primal.android.navigation.navigateToOnboarding
 import net.primal.android.navigation.noteCallbacksHandler
 import net.primal.android.notes.feed.note.ui.events.NoteCallbacks
 import net.primal.domain.decks.Deck
@@ -178,7 +177,6 @@ fun DeckScreen(
         mainState = mainState,
         onDismissRequest = { showAccountSwitcher = false },
         onLogoutClick = { userId -> onDrawerDestinationClick(DrawerScreenDestination.SignOut(userId = userId)) },
-        onCreateNewAccountClick = { navController.navigateToOnboarding() },
         onAddExistingAccountClick = { navController.navigateToLogin() },
         onAccountClick = { userId ->
             mainViewModel.setEvent(MainContract.UiEvent.SwitchAccount(userId = userId))
@@ -258,7 +256,6 @@ private fun DeckAccountSwitcherSheet(
     mainState: MainContract.UiState,
     onDismissRequest: () -> Unit,
     onLogoutClick: (String) -> Unit,
-    onCreateNewAccountClick: () -> Unit,
     onAddExistingAccountClick: () -> Unit,
     onAccountClick: (String) -> Unit,
 ) {
@@ -269,7 +266,6 @@ private fun DeckAccountSwitcherSheet(
             accounts = mainState.otherAccounts,
             onDismissRequest = onDismissRequest,
             onLogoutClick = onLogoutClick,
-            onCreateNewAccountClick = onCreateNewAccountClick,
             onAddExistingAccountClick = onAddExistingAccountClick,
             onAccountClick = onAccountClick,
         )

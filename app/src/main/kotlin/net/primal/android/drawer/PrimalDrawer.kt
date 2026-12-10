@@ -321,7 +321,6 @@ fun PrimalDrawerPreview() {
             accountSwitcherCallbacks = AccountSwitcherCallbacks(
                 onActiveAccountChanged = {},
                 onAddExistingAccountClick = {},
-                onCreateNewAccountClick = {},
             ),
         )
     }

@@ -51,9 +51,6 @@ import net.primal.android.auth.login.LoginViewModel
 import net.primal.android.auth.logout.LogoutContract
 import net.primal.android.auth.logout.LogoutScreen
 import net.primal.android.auth.logout.LogoutViewModel
-import net.primal.android.auth.onboarding.account.OnboardingContract
-import net.primal.android.auth.onboarding.account.OnboardingViewModel
-import net.primal.android.auth.onboarding.account.ui.OnboardingScreen
 import net.primal.android.auth.welcome.OrbotOnboardingScreen
 import net.primal.android.auth.welcome.RelayOnboardingScreen
 import net.primal.android.auth.welcome.RelayOnboardingViewModel
@@ -174,8 +171,6 @@ fun NavController.navigateToLogin() = navigate(route = "login")
 private fun NavController.navigateToRelayOnboarding() = navigate(route = "relayOnboarding")
 
 private fun NavController.navigateToOrbotOnboarding() = navigate(route = "orbotOnboarding")
-
-fun NavController.navigateToOnboarding() = navigate(route = "onboarding")
 
 fun NavController.navigateToLogout(profileId: String) = navigate(route = "logout?$PROFILE_ID=$profileId")
 
@@ -309,7 +304,6 @@ fun accountSwitcherCallbacksHandler(navController: NavController) =
     AccountSwitcherCallbacks(
         onActiveAccountChanged = { navController.navigateToHome() },
         onAddExistingAccountClick = { navController.navigateToLogin() },
-        onCreateNewAccountClick = { navController.navigateToOnboarding() },
     )
 
 @Composable
@@ -487,11 +481,6 @@ private fun PrimalAppNavigation(
         relayOnboarding(route = "relayOnboarding", navController = navController)
 
         orbotOnboarding(route = "orbotOnboarding", navController = navController)
-
-        onboarding(
-            route = "onboarding",
-            navController = navController,
-        )
 
         scanCode(
             route = "scanCode?$SCAN_MODE={$SCAN_MODE}",
@@ -915,21 +904,14 @@ private fun NavGraphBuilder.welcome(route: String, navController: NavController)
     composable(
         route = route,
         enterTransition = {
-            val initialRoute = initialState.destination.route
-
-            when {
-                initialRoute == "login" ||
-                    initialRoute?.startsWith("onboarding") == true -> slideInHorizontally(initialOffsetX = { -it })
-
+            when (initialState.destination.route) {
+                "login" -> slideInHorizontally(initialOffsetX = { -it })
                 else -> null
             }
         },
         exitTransition = {
-            val targetRoute = targetState.destination.route
-            when {
-                targetRoute == "login" ||
-                    targetRoute?.startsWith("onboarding") == true -> slideOutHorizontally(targetOffsetX = { -it })
-
+            when (targetState.destination.route) {
+                "login" -> slideOutHorizontally(targetOffsetX = { -it })
                 else -> null
             }
         },
@@ -939,7 +921,6 @@ private fun NavGraphBuilder.welcome(route: String, navController: NavController)
             ApplyEdgeToEdge(isDarkTheme = false)
             WelcomeScreen(
                 callbacks = WelcomeContract.ScreenCallbacks(
-                    onGetStartedClick = { navController.navigateToOnboarding() },
                     onExistingIdentityClick = { navController.navigateToLogin() },
                 ),
             )
@@ -1012,41 +993,6 @@ private fun NavGraphBuilder.orbotOnboarding(route: String, navController: NavCon
         }
     }
 
-private fun NavGraphBuilder.onboarding(route: String, navController: NavController) =
-    composable(
-        route = route,
-        enterTransition = {
-            val initialRoute = initialState.destination.route
-
-            when {
-                initialRoute == "welcome" -> slideInHorizontally(initialOffsetX = { it })
-                else -> null
-            }
-        },
-        exitTransition = {
-            val targetRoute = targetState.destination.route
-
-            when {
-                targetRoute == "welcome" -> slideOutHorizontally(targetOffsetX = { it })
-                else -> null
-            }
-        },
-    ) {
-        val viewModel: OnboardingViewModel = hiltViewModel(it)
-
-        LockToOrientationPortrait()
-        AuthenticationTheme {
-            ApplyEdgeToEdge(isDarkTheme = false)
-            OnboardingScreen(
-                viewModel = viewModel,
-                callbacks = OnboardingContract.ScreenCallbacks(
-                    onClose = { navController.popBackStack() },
-                    onOnboarded = { navController.navigateToOrbotOnboarding() },
-                ),
-            )
-        }
-    }
-
 private fun NavGraphBuilder.scanCode(
     route: String,
     arguments: List<NamedNavArgument>,
@@ -1060,9 +1006,6 @@ private fun NavGraphBuilder.scanCode(
             initialRoute == "welcome" || initialRoute.isMainScreenRoute() ->
                 slideInHorizontally(initialOffsetX = { it })
 
-            initialRoute?.startsWith("onboarding") == true ->
-                slideInHorizontally(initialOffsetX = { -it })
-
             else -> null
         }
     },
@@ -1071,9 +1014,6 @@ private fun NavGraphBuilder.scanCode(
         when {
             targetRoute == "welcome" || targetRoute.isMainScreenRoute() ->
                 slideOutHorizontally(targetOffsetX = { it })
-
-            targetRoute?.startsWith("onboarding") == true ->
-                slideOutHorizontally(targetOffsetX = { -it })
 
             else -> null
         }
@@ -1819,7 +1759,6 @@ private fun NavGraphBuilder.profile(
             accounts = accountSwitcherState.userAccounts,
             onDismissRequest = { accountSwitcherVisible = false },
             onLogoutClick = { profileId -> navController.navigateToLogout(profileId = profileId) },
-            onCreateNewAccountClick = { navController.navigateToOnboarding() },
             onAddExistingAccountClick = { navController.navigateToLogin() },
             onAccountClick = { userId ->
                 accountSwitcherViewModel.setEvent(AccountSwitcherContract.UiEvent.SwitchAccount(userId = userId))

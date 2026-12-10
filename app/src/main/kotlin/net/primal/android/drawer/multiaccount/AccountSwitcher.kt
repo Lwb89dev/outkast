@@ -84,7 +84,6 @@ private fun AccountSwitcher(
             accounts = state.userAccounts,
             onDismissRequest = { accountsBottomSheetVisibility = false },
             onLogoutClick = onLogoutClick,
-            onCreateNewAccountClick = callbacks.onCreateNewAccountClick,
             onAddExistingAccountClick = callbacks.onAddExistingAccountClick,
             onAccountClick = { eventPublisher(AccountSwitcherContract.UiEvent.SwitchAccount(it)) },
         )

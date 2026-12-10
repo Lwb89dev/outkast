@@ -13,7 +13,6 @@ import com.librenostr.android.R
 import net.primal.android.core.compose.icons.withPixelTheme
 
 val defaultOnboardingAvatarBackground = Color(0xFFFFFFFF).copy(alpha = 0.3f)
-val defaultAvatarForeground = Color(0xFF1A295A).copy(0.7f)
 
 @Composable
 fun DefaultOnboardingAvatar() {

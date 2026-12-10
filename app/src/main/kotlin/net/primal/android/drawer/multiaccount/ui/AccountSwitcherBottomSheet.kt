@@ -62,7 +62,6 @@ fun AccountSwitcherBottomSheet(
     onAccountClick: (String) -> Unit,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     onLogoutClick: ((String) -> Unit)? = null,
-    onCreateNewAccountClick: (() -> Unit)? = null,
     onAddExistingAccountClick: (() -> Unit)? = null,
 ) {
     var isEditMode by remember { mutableStateOf(false) }
@@ -107,17 +106,6 @@ fun AccountSwitcherBottomSheet(
                 )
             }
 
-            if (onCreateNewAccountClick != null) {
-                PlainTextButton(
-                    text = stringResource(id = R.string.account_switcher_create_new_account),
-                    onClick = {
-                        sheetState.hideAndRun(coroutineScope = uiScope, onDismissRequest = onDismissRequest) {
-                            onCreateNewAccountClick()
-                        }
-                    },
-                )
-            }
-
             if (onAddExistingAccountClick != null) {
                 PlainTextButton(
                     text = stringResource(id = R.string.account_switcher_add_existing_account),
@@ -140,7 +128,6 @@ fun AccountSwitcherInlineList(
     isEditMode: Boolean,
     onAccountClick: (String) -> Unit,
     onLogoutClick: ((String) -> Unit)? = null,
-    onCreateNewAccountClick: (() -> Unit)? = null,
     onAddExistingAccountClick: (() -> Unit)? = null,
     inactiveContainerColor: Color = AppTheme.colorScheme.surface,
 ) {
@@ -176,21 +163,11 @@ fun AccountSwitcherInlineList(
             }
         }
 
-        if (onAddExistingAccountClick != null || onCreateNewAccountClick != null) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (onAddExistingAccountClick != null) {
-                    PlainTextButton(
-                        text = stringResource(id = R.string.account_switcher_add_existing_account),
-                        onClick = onAddExistingAccountClick,
-                    )
-                }
-                if (onCreateNewAccountClick != null) {
-                    PlainTextButton(
-                        text = stringResource(id = R.string.account_switcher_create_new_account),
-                        onClick = onCreateNewAccountClick,
-                    )
-                }
-            }
+        if (onAddExistingAccountClick != null) {
+            PlainTextButton(
+                text = stringResource(id = R.string.account_switcher_add_existing_account),
+                onClick = onAddExistingAccountClick,
+            )
         }
     }
 }

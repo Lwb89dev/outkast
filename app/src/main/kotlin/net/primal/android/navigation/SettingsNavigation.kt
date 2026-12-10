@@ -445,7 +445,6 @@ private fun AccountsSettingsEmbedded(navController: NavController) {
                 isEditMode = isEditMode,
                 inactiveContainerColor = AppTheme.colorScheme.background,
                 onLogoutClick = { profileId -> navController.navigateToLogout(profileId = profileId) },
-                onCreateNewAccountClick = { navController.navigateToOnboarding() },
                 onAddExistingAccountClick = { navController.navigateToLogin() },
                 onAccountClick = { userId ->
                     viewModel.setEvent(AccountSwitcherContract.UiEvent.SwitchAccount(userId = userId))

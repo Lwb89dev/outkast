@@ -65,7 +65,8 @@
     <string name="onboarding_orbot_restart_notice">Tor for everything fails closed: if Tor is unavailable, traffic does not silently fall back to a direct connection.</string>
     <string name="onboarding_orbot_continue">Continue to OUTKAST</string>
     <string name="welcome_sign_in_button_title">I already have a Nostr identity</string>
-    <string name="welcome_create_account_button_title">Get started</string>
+    <string name="welcome_new_to_nostr">New to Nostr? Create your key with Amber, then come back and sign in.</string>
+    <string name="welcome_get_amber">Get Amber</string>
     <string name="welcome_tos_prefix">By proceeding you accept our</string>
 
     <string name="onboarding_welcome_title">OUTKAST</string>
@@ -75,39 +76,12 @@
     <string name="onboarding_welcome_feature_relays">Your identity stays yours</string>
     <string name="onboarding_welcome_feature_tor">Private routes when you need them</string>
     <string name="onboarding_welcome_feature_local">Open network, no central feed algorithm</string>
-    <string name="onboarding_step_progress">Step %1$d of %2$d</string>
 
     <string name="legal_tos_hint_highlighted_word">Terms of Service</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Privacy Policy</string>
 
-    <string name="onboarding_title_create_account">Create Account</string>
-    <string name="onboarding_title_account_preview">Account Preview</string>
-    <string name="onboarding_title_success">Success!</string>
-    <string name="onboarding_button_next">Next</string>
-    <string name="onboarding_button_done">Done!</string>
-    <string name="onboarding_button_create_account_now">Create Account Now</string>
-    <string name="onboarding_profile_details_hint">Create a public profile on Nostr. Choose any display name and say something about yourself.</string>
-    <string name="onboarding_profile_details_display_name_hint">Display Name</string>
-    <string name="onboarding_profile_details_about_you_hint">About You</string>
-    <string name="onboarding_profile_details_add_photo">Add Photo</string>
-    <string name="onboarding_profile_details_change_photo">Change Photo</string>
 
-    <string name="onboarding_profile_preview_hint">We will use this info to create your Nostr account. If you wish to make any changes, you can always do so in your profile settings.</string>
-    <string name="onboarding_profile_preview_change_banner">Change Banner</string>
-    <string name="onboarding_profile_success_hint">Your Nostr key is available in your Account Settings.</string>
-    <string name="onboarding_profile_success_description">Account created!</string>
-    <string name="onboarding_profile_create_error_image_upload">Unable to upload photo. Please try again.</string>
-    <string name="onboarding_profile_create_error_failed_to_create">Something went wrong while creating your account. Please try again.</string>
 
-    <string name="onboarding_follow_packs_title">Follow People</string>
-    <string name="onboarding_follow_packs_follow_all">Follow all</string>
-    <string name="onboarding_follow_packs_following_all">Following all</string>
-    <string name="onboarding_follow_packs_follow">Follow</string>
-    <string name="onboarding_follow_packs_following">Following</string>
-    <plurals name="onboarding_follow_packs_user_count">
-        <item quantity="one">%d user</item>
-        <item quantity="other">%d users</item>
-    </plurals>
 
     <plurals name="settings_wot_status_complete">
         <item quantity="one">Network ready: %1$d followed directly. The feed filter accepts %2$d more, followed by 10 or more of them.</item>
@@ -209,7 +183,6 @@
     <string name="account_switcher_sheet_title">Accounts</string>
     <string name="account_switcher_done">Done</string>
     <string name="account_switcher_edit">Edit</string>
-    <string name="account_switcher_create_new_account">Create a new account</string>
     <string name="account_switcher_add_existing_account">Add an existing account</string>
 
     <string name="subscription_primal_title_primary">OUTKAST</string>

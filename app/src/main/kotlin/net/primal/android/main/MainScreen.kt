@@ -787,10 +787,6 @@ private fun MainScreenScaffold(
                     orbitVisible = false
                     accountSwitcherCallbacks.onAddExistingAccountClick()
                 },
-                onCreateNewAccountClick = {
-                    orbitVisible = false
-                    accountSwitcherCallbacks.onCreateNewAccountClick()
-                },
             )
         },
         floatingActionButton = { MainScreenFab(navController = navController) },
@@ -869,7 +865,6 @@ private fun OutkastGestureNavigation(
     onSwitchAccount: (String) -> Unit,
     onLogoutAccount: (String) -> Unit,
     onAddExistingAccountClick: () -> Unit,
-    onCreateNewAccountClick: () -> Unit,
 ) {
     val activeIndex = OUTKAST_WORLDS.indexOf(activeDestination).coerceAtLeast(0)
 
@@ -914,7 +909,6 @@ private fun OutkastGestureNavigation(
             onSwitchAccount = onSwitchAccount,
             onLogoutAccount = onLogoutAccount,
             onAddExistingAccountClick = onAddExistingAccountClick,
-            onCreateNewAccountClick = onCreateNewAccountClick,
         )
     }
 }
@@ -1015,7 +1009,6 @@ private fun OutkastOrbitSheet(
     onSwitchAccount: (String) -> Unit,
     onLogoutAccount: (String) -> Unit,
     onAddExistingAccountClick: () -> Unit,
-    onCreateNewAccountClick: () -> Unit,
 ) {
     var section by rememberSaveable(initialSection) { mutableStateOf(initialSection) }
     val fallbackActiveFeed = activeHomeFeed ?: homeFeeds.firstOrNull()
@@ -1079,7 +1072,6 @@ private fun OutkastOrbitSheet(
                     },
                     onLogoutClick = onLogoutAccount,
                     onAddExistingAccountClick = onAddExistingAccountClick,
-                    onCreateNewAccountClick = onCreateNewAccountClick,
                 )
             }
             Spacer(modifier = Modifier.height(20.dp))
@@ -1214,7 +1206,6 @@ private fun OrbitAccountsSection(
     onAccountClick: (String) -> Unit,
     onLogoutClick: (String) -> Unit,
     onAddExistingAccountClick: () -> Unit,
-    onCreateNewAccountClick: () -> Unit,
 ) {
     var isEditMode by remember { mutableStateOf(false) }
 
@@ -1249,7 +1240,6 @@ private fun OrbitAccountsSection(
             onAccountClick = onAccountClick,
             onLogoutClick = onLogoutClick,
             onAddExistingAccountClick = onAddExistingAccountClick,
-            onCreateNewAccountClick = onCreateNewAccountClick,
         )
     }
 }

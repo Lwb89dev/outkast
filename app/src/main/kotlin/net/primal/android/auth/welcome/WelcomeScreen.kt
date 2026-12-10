@@ -19,10 +19,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -35,11 +37,14 @@ import androidx.compose.ui.unit.sp
 import com.librenostr.android.R
 import net.primal.android.auth.compose.OnboardingButton
 import net.primal.android.core.compose.icons.withPixelTheme
+import net.primal.android.core.ext.openUriSafely
 import net.primal.android.theme.AppTheme
 import net.primal.android.theme.CourierPrimeFontFamily
 import net.primal.android.theme.PrimalTheme
 import net.primal.android.theme.domain.PrimalTheme
 import net.primal.android.theme.withPixelTheme
+
+private const val AMBER_URL = "https://github.com/greenart7c3/Amber"
 
 @Composable
 fun WelcomeScreen(callbacks: WelcomeContract.ScreenCallbacks) {
@@ -103,16 +108,32 @@ fun WelcomeScreen(callbacks: WelcomeContract.ScreenCallbacks) {
             WelcomeFeatureCard()
             Spacer(modifier = Modifier.height(30.dp))
             OnboardingButton(
-                text = stringResource(id = R.string.welcome_create_account_button_title),
-                onClick = callbacks.onGetStartedClick,
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            OnboardingButton(
                 text = stringResource(id = R.string.welcome_sign_in_button_title),
                 onClick = callbacks.onExistingIdentityClick,
-                secondary = true,
             )
+            Spacer(modifier = Modifier.height(18.dp))
+            NewToNostrHint()
         }
+    }
+}
+
+/** OUTKAST does not create keys: someone without one is sent to a signer that does. */
+@Composable
+private fun NewToNostrHint() {
+    val uriHandler = LocalUriHandler.current
+    Text(
+        modifier = Modifier.widthIn(max = 420.dp),
+        text = stringResource(id = R.string.welcome_new_to_nostr),
+        style = AppTheme.typography.bodyMedium,
+        color = AppTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
+    TextButton(onClick = { uriHandler.openUriSafely(AMBER_URL) }) {
+        Text(
+            text = stringResource(id = R.string.welcome_get_amber),
+            style = AppTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+            color = AppTheme.colorScheme.primary,
+        )
     }
 }
 
@@ -160,7 +181,6 @@ fun PreviewWelcomeScreen() {
     PrimalTheme(primalTheme = PrimalTheme.OutkastDark) {
         WelcomeScreen(
             callbacks = WelcomeContract.ScreenCallbacks(
-                onGetStartedClick = {},
                 onExistingIdentityClick = {},
             ),
         )
