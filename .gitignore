@@ -63,6 +63,7 @@ keystore.properties
 *.token
 *token*.txt
 *secret*
+!scripts/security/check-secrets.py
 
 # GitHub Copilot
 copilot*.xml
