@@ -18,6 +18,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import net.primal.android.core.files.error.UnableToSaveContent
 import net.primal.android.core.files.error.UnsuccessfulFileDownload
+import net.primal.android.core.network.keepOffTheLocalNetwork
 import net.primal.core.networking.tor.applyNetworkRoute
 import net.primal.core.utils.extractExtensionFromUrl
 import net.primal.core.utils.getOrElse
@@ -35,11 +36,13 @@ class MediaDownloader @Inject constructor(
 ) {
     companion object {
         private const val PICTURES_PRIMAL_FOLDER = "Primal"
+        private val SAFE_EXTENSION = Regex("^[A-Za-z0-9]{1,5}$")
     }
 
     private val okHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .followRedirects(true)
+            .keepOffTheLocalNetwork()
             .applyNetworkRoute()
             .build()
     }
@@ -48,8 +51,13 @@ class MediaDownloader @Inject constructor(
     fun downloadToMediaGallery(url: String) {
         runCatching {
             val response = requestMediaDownload(url)
+            if (!response.isSuccessful) {
+                response.close()
+                throw IOException("The server answered ${response.code}.")
+            }
             val fileName = generateFileName()
-            val fileExtension = url.extractExtensionFromUrl()
+            // The address comes from someone else's note: only a plain extension goes into a file name.
+            val fileExtension = url.extractExtensionFromUrl().takeIf { SAFE_EXTENSION.matches(it) } ?: "bin"
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val (remoteSource, contentType) = response.takeRemoteSourceAndContentTypeOrThrow()

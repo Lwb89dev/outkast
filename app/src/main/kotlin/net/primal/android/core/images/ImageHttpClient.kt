@@ -1,6 +1,7 @@
 package net.primal.android.core.images
 
 import android.content.Context
+import net.primal.android.core.network.keepOffTheLocalNetwork
 import net.primal.core.networking.tor.applyNetworkRoute
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -15,6 +16,7 @@ import okhttp3.Response
 internal val imageHttpClient: OkHttpClient by lazy {
     OkHttpClient.Builder()
         .addInterceptor(::identifyToWikimedia)
+        .keepOffTheLocalNetwork()
         .applyNetworkRoute()
         .build()
 }

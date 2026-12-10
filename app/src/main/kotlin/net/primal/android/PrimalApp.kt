@@ -12,13 +12,16 @@ import io.github.aakira.napier.Napier
 import javax.inject.Inject
 import net.primal.android.core.images.PrimalImageLoaderFactory
 import net.primal.android.core.images.buildCoil2ImageLoader
+import net.primal.android.core.network.UserChosenHosts
 import net.primal.android.core.tor.TorRuntimeBinder
 import net.primal.android.networking.relays.OutboxRelayCoordinator
 import net.primal.android.networking.relays.RelayBackoffNetworkBinder
+import net.primal.android.user.accounts.UserAccountsStore
 import net.primal.core.config.store.AppConfigInitializer
 import net.primal.core.networking.tor.TorProxyContextHolder
 import net.primal.data.account.repository.repository.factory.AccountRepositoryFactory
 import net.primal.data.repository.factory.PrimalRepositoryFactory
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 @HiltAndroidApp
 class PrimalApp : Application(), CameraXConfig.Provider, coil.ImageLoaderFactory {
@@ -28,6 +31,9 @@ class PrimalApp : Application(), CameraXConfig.Provider, coil.ImageLoaderFactory
 
     @Inject
     lateinit var imageLoaderFactory: PrimalImageLoaderFactory
+
+    @Inject
+    lateinit var userAccountsStore: Lazy<UserAccountsStore>
 
     // dagger.Lazy, not a direct @Inject field: OutboxRelayCoordinator's constructor chain reaches
     // RelayRepository -> NostrPublisher -> CachingImportRepository -> AndroidRepositoryFactory's
@@ -61,6 +67,13 @@ class PrimalApp : Application(), CameraXConfig.Provider, coil.ImageLoaderFactory
             enableDbEncryption = !BuildConfig.DEBUG,
         )
 
+        // Media servers the user chose stay reachable even when they are on the local network.
+        UserChosenHosts.provider = {
+            userAccountsStore.get().userAccounts.value
+                .flatMap { it.blossomServers }
+                .mapNotNull { it.toHttpUrlOrNull()?.host }
+                .toSet()
+        }
         SingletonImageLoader.setSafe(imageLoaderFactory)
         antilog.forEach { Napier.base(it) }
         // Triggers OutboxRelayCoordinator's construction (and its init{} enrichment loop) now

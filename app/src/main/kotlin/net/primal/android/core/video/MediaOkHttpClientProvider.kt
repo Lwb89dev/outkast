@@ -1,5 +1,6 @@
 package net.primal.android.core.video
 
+import net.primal.android.core.network.keepOffTheLocalNetwork
 import net.primal.core.networking.tor.applyNetworkRoute
 import okhttp3.OkHttpClient
 
@@ -19,6 +20,7 @@ object MediaOkHttpClientProvider {
     fun get(): OkHttpClient =
         client ?: synchronized(this) {
             client ?: OkHttpClient.Builder()
+                .keepOffTheLocalNetwork()
                 .applyNetworkRoute()
                 .build()
                 .also { client = it }
