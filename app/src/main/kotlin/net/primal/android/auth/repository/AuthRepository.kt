@@ -12,6 +12,7 @@ import net.primal.domain.account.repository.LocalAppRepository
 import net.primal.domain.nostr.cryptography.utils.hexToNpubHrp
 
 @Singleton
+@Suppress("LongParameterList")
 class AuthRepository @Inject constructor(
     private val credentialsStore: CredentialsStore,
     private val activeAccountStore: ActiveAccountStore,

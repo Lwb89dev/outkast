@@ -83,6 +83,7 @@ private val YOUTUBE_HOSTS = setOf(
 
 private val YOUTUBE_VIDEO_ID = Regex("^[a-zA-Z0-9_-]{11}$")
 
+@Suppress("ReturnCount")
 internal fun String.extractYouTubeVideoId(): String? {
     val uri = Uri.parse(this)
     val host = uri.host?.lowercase() ?: return null

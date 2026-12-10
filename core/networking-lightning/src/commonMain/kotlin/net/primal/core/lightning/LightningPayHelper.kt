@@ -65,6 +65,7 @@ class LightningPayHelper(
             ?: throw IOException("Invalid body content.")
     }
 
+    @Suppress("ThrowsCount")
     suspend fun fetchInvoice(
         payRequest: LightningPayRequest,
         amountInMilliSats: ULong,

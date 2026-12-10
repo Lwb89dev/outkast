@@ -21,6 +21,7 @@ private val TIDAL_HOSTS = setOf("listen.tidal.com", "tidal.com", "embed.tidal.co
 private val TIDAL_TYPE = Regex("^[a-z]+$")
 private val TIDAL_ID = Regex("^[a-zA-Z0-9_-]+$")
 
+@Suppress("ReturnCount")
 internal fun String.convertToTidalEmbedUrl(): String? {
     val uri = android.net.Uri.parse(this)
     val host = uri.host?.lowercase() ?: return null

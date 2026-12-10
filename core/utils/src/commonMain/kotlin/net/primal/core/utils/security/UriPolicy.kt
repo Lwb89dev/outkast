@@ -18,6 +18,7 @@ object UriPolicy {
     private val WEB_SCHEMES = setOf("https", "http")
     private val SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.-]*$")
 
+    @Suppress("ReturnCount")
     fun isSafeExternalLink(uri: String): Boolean {
         if (uri.any { it.isHidden() }) return false
         val scheme = uri.schemeOrNull() ?: return false
@@ -31,6 +32,7 @@ object UriPolicy {
     /** `wss` anywhere on the public internet, or `ws` to an onion service. */
     fun isPublicRelay(url: String): Boolean = isPublic(url.trim(), secure = "wss", onionOnly = "ws")
 
+    @Suppress("ReturnCount")
     private fun isPublic(
         url: String,
         secure: String,

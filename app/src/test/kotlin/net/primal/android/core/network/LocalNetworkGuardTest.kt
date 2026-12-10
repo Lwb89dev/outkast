@@ -8,6 +8,7 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.concurrent.thread
+import net.primal.core.utils.runCatching
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.Request

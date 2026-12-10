@@ -33,22 +33,22 @@ class LightningPayHelperSecurityTest {
         redirects: Map<String, String> = emptyMap(),
         body: String = payRequest("https://pay.example.com/cb"),
     ) = LightningPayHelper(
-            dispatcherProvider = dispatchers,
-            httpClient = HttpClient(MockEngine) {
-                engine {
-                    addHandler { request ->
-                        val url = request.url.toString()
-                        requested += url
-                        val location = redirects[url]
-                        if (location != null) {
-                            respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, location))
-                        } else {
-                            respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
-                        }
+        dispatcherProvider = dispatchers,
+        httpClient = HttpClient(MockEngine) {
+            engine {
+                addHandler { request ->
+                    val url = request.url.toString()
+                    requested += url
+                    val location = redirects[url]
+                    if (location != null) {
+                        respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, location))
+                    } else {
+                        respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
                     }
                 }
-            },
-        )
+            }
+        },
+    )
 
     @Test
     fun anOrdinaryLightningAddressIsFetched() =

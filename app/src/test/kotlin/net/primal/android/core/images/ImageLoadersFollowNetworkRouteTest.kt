@@ -21,6 +21,7 @@ import net.primal.core.networking.tor.NetworkRoute
 import net.primal.core.networking.tor.RouteConfig
 import net.primal.core.networking.tor.TorEngineType
 import net.primal.core.networking.tor.TorProxyContextHolder
+import net.primal.core.utils.runCatching
 import org.junit.After
 import org.junit.Before
 import org.junit.Test

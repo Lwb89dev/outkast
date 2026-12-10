@@ -99,6 +99,7 @@ class InvoicePaymentViewModel @Inject constructor(
         viewModelScope.launch { _effects.send(InvoicePaymentEffect.OpenExternalWallet(pending.invoice)) }
     }
 
+    @Suppress("ReturnCount")
     fun confirm() {
         val pending = _state.value ?: return
         if (pending.paying || pending.expired) return

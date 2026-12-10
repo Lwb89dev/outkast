@@ -103,8 +103,10 @@ class MutedWordVisibilityTest {
 
     // ------------------------------------------------------------------------------- harness
 
-    private suspend fun feed(database: CachingDatabase) =
-        load(database, ChronologicalFeedWithRepostsQueryBuilder(FEED_SPEC, OWNER, allowMutedThreads = false).feedQuery())
+    private suspend fun feed(database: CachingDatabase): Set<String> {
+        val builder = ChronologicalFeedWithRepostsQueryBuilder(FEED_SPEC, OWNER, allowMutedThreads = false)
+        return load(database, builder.feedQuery())
+    }
 
     /** What each row is: the repost's id for a repost, the note's otherwise. */
     private suspend fun load(database: CachingDatabase, query: RoomRawQuery): Set<String> {
@@ -114,7 +116,11 @@ class MutedWordVisibilityTest {
         return page.data.map { it.data.repostId ?: it.data.postId }.toSet()
     }
 
-    private suspend fun mute(database: CachingDatabase, vararg words: String, owner: String = OWNER) {
+    private suspend fun mute(
+        database: CachingDatabase,
+        vararg words: String,
+        owner: String = OWNER,
+    ) {
         database.mutedItems().upsertAll(
             data = words.map {
                 MutedItemData(item = it, ownerId = owner, type = MutedItemType.Word, listType = ListType.MuteList)
@@ -122,18 +128,21 @@ class MutedWordVisibilityTest {
         )
     }
 
-    private fun note(id: String, author: String, content: String) =
-        PostData(
-            postId = id,
-            authorId = author,
-            createdAt = 1_700_000_000L,
-            tags = emptyList(),
-            content = content,
-            uris = emptyList(),
-            hashtags = emptyList(),
-            sig = "sig",
-            raw = "{}",
-        )
+    private fun note(
+        id: String,
+        author: String,
+        content: String,
+    ) = PostData(
+        postId = id,
+        authorId = author,
+        createdAt = 1_700_000_000L,
+        tags = emptyList(),
+        content = content,
+        uris = emptyList(),
+        hashtags = emptyList(),
+        sig = "sig",
+        raw = "{}",
+    )
 
     private suspend fun seed(database: CachingDatabase) {
         // Only the shape of the real thing: it is never anything but text here.

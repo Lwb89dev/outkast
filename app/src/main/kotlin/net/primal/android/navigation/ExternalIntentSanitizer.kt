@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import net.primal.core.utils.getOrElse
+import net.primal.core.utils.runCatching
 
 private const val NAVIGATION_EXTRA_PREFIX = "android-support-nav:controller:"
 private const val NAVIGATION_ROUTE_SCHEME = "android-app"

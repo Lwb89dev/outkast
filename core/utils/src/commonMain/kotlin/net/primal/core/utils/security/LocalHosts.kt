@@ -1,6 +1,8 @@
 package net.primal.core.utils.security
 
 /** Tells whether a host name or address literal points at this device or its local network. */
+// The numbers are the address ranges themselves.
+@Suppress("MagicNumber")
 object LocalHosts {
 
     private val LOCAL_SUFFIXES = listOf(".localhost", ".local", ".lan", ".internal", ".home.arpa")
@@ -40,6 +42,7 @@ object LocalHosts {
         }
     }
 
+    @Suppress("ReturnCount")
     private fun isLocalIpv6(address: String): Boolean {
         // `::`, `::1` and the addresses that embed an IPv4 one (`::ffff:127.0.0.1`).
         if (address.startsWith("::")) return true
