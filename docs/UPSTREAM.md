@@ -94,6 +94,25 @@ These changes are **not** in the imported baseline. They are the intended direct
 7. Rebrand the application as LibreNostr without deleting legally required notices.
 8. Do not replace the Primal cache with a new LibreNostr aggregation server.
 
+## Watching upstream for security fixes
+
+Nothing is imported automatically. Once a month, and whenever Primal or a Nostr library announces a
+vulnerability:
+
+1. `git fetch upstream`, and read what changed since the last review:
+   `git log --oneline <last-reviewed>..upstream/main`.
+2. Look closely at changes to content rendering, web views, links, signing, wallet, event
+   validation, exported components and dependencies. Read the advisories and issues of
+   `PrimalHQ/primal-android-app` and `PrimalHQ/primal-web-app` too: the web client shares ideas, and
+   sometimes mistakes, with this one.
+3. For each relevant fix, check whether OUTKAST has the affected code. Often it has been removed or
+   rewritten.
+4. Port it by hand or by cherry-pick, on its own branch, with a test that fails without it.
+5. Record the last reviewed upstream commit below.
+
+Last reviewed upstream commit: `efb88b5af1db9d84eb36b471bf17d49d1c8a8a0c` (the fork point; later
+upstream changes have not been reviewed).
+
 ## Related documents
 
 - `docs/BASELINE.md` — build/test record of the unmodified import

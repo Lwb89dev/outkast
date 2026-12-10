@@ -127,7 +127,7 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 ./gradlew :app:installDebug
 ```
 
-Debug builds do not encrypt the database that holds connected-app sessions; do not sign a debug APK into an account you care about.
+Debug builds are debuggable and leave the database of relays and recent searches unencrypted; do not sign a debug APK into an account you care about.
 
 ### Release builds
 
