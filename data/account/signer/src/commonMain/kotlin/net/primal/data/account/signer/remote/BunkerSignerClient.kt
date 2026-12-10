@@ -93,6 +93,10 @@ class BunkerSignerClient(
     }
 
     private suspend fun handleIncomingEvent(event: NostrEvent) {
+        // The subscription asks for the bunker's events only, but the relay is not trusted to honour
+        // that, and anyone can encrypt a message to this channel's public key.
+        if (!event.pubKey.equals(bunkerPubkey, ignoreCase = true)) return
+
         val decrypted = nostrEncryptionService.nip44Decrypt(
             privateKey = clientKeyPair.privateKey,
             pubKey = event.pubKey,
