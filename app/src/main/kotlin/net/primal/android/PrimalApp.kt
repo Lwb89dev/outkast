@@ -11,6 +11,7 @@ import io.github.aakira.napier.Antilog
 import io.github.aakira.napier.Napier
 import javax.inject.Inject
 import net.primal.android.core.images.PrimalImageLoaderFactory
+import net.primal.android.core.images.buildCoil2ImageLoader
 import net.primal.android.core.tor.TorRuntimeBinder
 import net.primal.android.networking.relays.OutboxRelayCoordinator
 import net.primal.android.networking.relays.RelayBackoffNetworkBinder
@@ -20,7 +21,7 @@ import net.primal.data.account.repository.repository.factory.AccountRepositoryFa
 import net.primal.data.repository.factory.PrimalRepositoryFactory
 
 @HiltAndroidApp
-class PrimalApp : Application(), CameraXConfig.Provider {
+class PrimalApp : Application(), CameraXConfig.Provider, coil.ImageLoaderFactory {
 
     @Inject
     lateinit var antilog: Set<@JvmSuppressWildcards Antilog>
@@ -74,4 +75,7 @@ class PrimalApp : Application(), CameraXConfig.Provider {
     // the QR scanner opens) lets AndroidManifest.xml drop that placeholder instead of shipping a
     // service that does nothing and reads as unexplained to anyone auditing the manifest.
     override fun getCameraXConfig(): CameraXConfig = Camera2Config.defaultConfig()
+
+    // Coil 2's singleton, which Markwon uses for the images inside articles. Coil 3's is set above.
+    override fun newImageLoader(): coil.ImageLoader = buildCoil2ImageLoader(this)
 }

@@ -23,7 +23,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
-import coil.ImageLoader
+import coil.imageLoader
 import coil.request.ImageRequest
 import coil.transform.CircleCropTransformation
 import com.librenostr.android.R
@@ -105,14 +105,9 @@ class PrimalRemoteSignerService : Service(), DefaultLifecycleObserver {
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
-    // Lazily built once and reused, instead of constructing a brand-new ImageLoader (its own
-    // memory/disk cache, its own HTTP client) on every session-notification icon fetch. Note this
-    // is Coil 2 (`coil.ImageLoader`), a separate major version from the rest of the app's Coil 3
-    // pipeline (`SingletonImageLoader` in PrimalImageLoaderFactory) — most likely riding in
-    // transitively via Markwon's image-coil module; left as-is rather than migrating this one
-    // call site to Coil 3 in this pass, since the exact Coil 3 API for decoding to an Android
-    // Bitmap wasn't confirmed and this is a rare, low-frequency code path.
-    private val bitmapImageLoader by lazy { ImageLoader(this) }
+    // The app's Coil 2 loader (see PrimalApp), not one of its own: the icon address comes from
+    // whoever asked to connect, and has to be fetched through the chosen network mode.
+    private val bitmapImageLoader by lazy { applicationContext.imageLoader }
 
     inner class RemoteSignerBinder : Binder() {
         val service: PrimalRemoteSignerService get() = this@PrimalRemoteSignerService

@@ -11,9 +11,7 @@ import coil3.memory.MemoryCache
 import coil3.video.VideoFrameDecoder
 import javax.inject.Inject
 import javax.inject.Singleton
-import net.primal.core.networking.tor.applyNetworkRoute
 import okio.Path.Companion.toOkioPath
-import okhttp3.OkHttpClient
 
 @Singleton
 class PrimalImageLoaderFactory @Inject constructor() : SingletonImageLoader.Factory {
@@ -26,35 +24,10 @@ class PrimalImageLoaderFactory @Inject constructor() : SingletonImageLoader.Fact
     override fun newImageLoader(context: PlatformContext): ImageLoader {
         val defaultBuilder = ImageLoader.Builder(context)
         val imageCacheDir = context.cacheDir.resolve("image_cache").toOkioPath()
-        // Wikimedia Commons rejects Coil's default Android user agent with HTTP 403.
-        // Use a small dedicated client for image requests and identify OUTKAST
-        // according to Wikimedia's API policy. The referer also makes thumbnail
-        // requests indistinguishable from a normal Commons page load.
-        val imageHttpClient = OkHttpClient.Builder()
-            .addInterceptor { chain ->
-                val request = chain.request()
-                val host = request.url.host
-                if (host == "upload.wikimedia.org" || host.endsWith(".wikimedia.org")) {
-                    chain.proceed(
-                        request.newBuilder()
-                            .header(
-                                "User-Agent",
-                                "OUTKAST/1.0",
-                            )
-                            .header("Referer", "https://commons.wikimedia.org/")
-                            .build(),
-                    )
-                } else {
-                    chain.proceed(request)
-                }
-            }
-            .applyNetworkRoute()
-            .build()
-
         return defaultBuilder
             .components {
-                // Register before Coil's service-loaded network fetcher so all
-                // Wikimedia previews pass through the header interceptor above.
+                // Registered before Coil's service-loaded network fetcher, which would connect
+                // outside the chosen network mode.
                 add(WikimediaCoilFactory.create(imageHttpClient))
                 // Gifs
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

@@ -49,7 +49,27 @@ class NetworkClientConstructionGuardTest {
         offenders shouldBe emptyList()
     }
 
+    /**
+     * The same oversight in a form that never mentions OkHttp: a Coil image loader that is not given a
+     * client builds its own inside the library.
+     */
+    @Test
+    fun `every file that builds an image loader hands it the routed client`() {
+        val root = repositoryRoot()
+
+        val offenders = sourceFiles(root)
+            .filter { file ->
+                val text = file.readText()
+                IMAGE_LOADER_CONSTRUCTION.containsMatchIn(text) && "imageHttpClient" !in text
+            }
+            .map { it.relativeTo(root).path }
+            .toList()
+
+        offenders shouldBe emptyList()
+    }
+
     private companion object {
         val CLIENT_CONSTRUCTION = Regex("""OkHttpClient(\.Builder)?\(\)""")
+        val IMAGE_LOADER_CONSTRUCTION = Regex("""\bImageLoader(\.Builder\(|\((this|context|applicationContext))""")
     }
 }

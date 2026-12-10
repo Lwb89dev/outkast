@@ -30,6 +30,7 @@ object AvatarCoilImageLoader {
     private fun constructNoGifsImageLoader(context: Context): ImageLoader =
         getSharedImageLoaderBuilder(context = context)
             .components {
+                add(WikimediaCoilFactory.create(imageHttpClient))
                 add(BitmapFactoryDecoder.Factory())
             }
             .build()
@@ -37,6 +38,7 @@ object AvatarCoilImageLoader {
     private fun constructImageLoader(context: Context): ImageLoader =
         getSharedImageLoaderBuilder(context = context)
             .components {
+                add(WikimediaCoilFactory.create(imageHttpClient))
                 // Gifs
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     add(AnimatedImageDecoder.Factory())
