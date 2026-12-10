@@ -7,7 +7,7 @@ valid signature. A signature says who wrote something, not that it is safe or tr
 
 | Asset | Where it lives | What losing it means |
 |---|---|---|
-| Private key (accounts created in the app, or imported before 2.10.0) | Encrypted file, key in the Android Keystore | The identity, for good |
+| Private key (accounts created in the app before 2.10.1, or imported before 2.10.0) | Encrypted file, key in the Android Keystore | The identity, for good |
 | Signer sessions (Amber, bunker) | Encrypted account files | Somebody can ask the signer to sign |
 | Wallet connection (NWC) | Encrypted | Money, up to the wallet's own limits |
 | Private messages and private replies | Local database, contents encrypted | Private conversations read or made public |

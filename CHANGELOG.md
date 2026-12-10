@@ -9,6 +9,16 @@ the LibreNostr/OUTKAST fork on top of the imported `3.5.25` baseline.
 
 ## [Unreleased]
 
+## [2.10.1] - 2026-12-10
+
+### Changed
+
+- **OUTKAST no longer creates accounts.** An account made inside the app had its key only there, with
+  no way to copy it out. Create your key with [Amber](https://github.com/greenart7c3/Amber), then sign
+  in; the first screen links to it.
+- **Accounts already on your phone keep working.** If one of them was created inside OUTKAST and you
+  never saved its key, don't sign out of it or uninstall the app: that key exists nowhere else.
+
 ## [2.10.0] - 2026-12-10
 
 A security release. Please update.

@@ -280,7 +280,8 @@ it says so, by a test that failed before the fix or by reproduction.
 - Accounts created in the app, or signed in with an `nsec` before 2.10.0, keep their key on the
   device, encrypted with an Android Keystore key. A compromised or rooted phone can get at it.
 - The app does not show that key: the screen that would is not linked from Settings. An account
-  created in the app therefore cannot be backed up.
+  created in the app therefore cannot be backed up. Since 2.10.1 the app no longer creates accounts;
+  the ones created earlier are in this position still.
 - Relays see the user's IP address unless Tor is on, and always see what is asked of them.
 - Answering a relay's authentication request on a contact's message relay tells that relay who is
   writing. This is how NIP-42 works.

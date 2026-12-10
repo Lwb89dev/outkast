@@ -1,7 +1,5 @@
-**A security release: please update.** It closes a way for other apps to get OUTKAST to upload its own private files, stops relays from passing off other people's lists as yours, checks what signers send back, and keeps private replies private.
+**OUTKAST no longer creates accounts.** An account made inside the app had its key only there, with no way to copy it out. Create your key with [Amber](https://github.com/greenart7c3/Amber), then sign in.
 
-**Signing in with an `nsec` is gone.** Use Amber or a bunker, or read with your `npub`. Accounts you are already signed into keep working. **Before you sign out**, make sure you have your key: you'll need to import it into Amber or a bunker to get back in. An account created inside OUTKAST has its key only in the app, which does not currently show it.
+Accounts already on your phone keep working. If one of them was created inside OUTKAST and you never saved its key, **don't sign out of it or uninstall the app**: that key exists nowhere else.
 
-Muted words now actually hide notes.
-
-See the [changelog](https://github.com/Lwb89dev/outkast/blob/v2.10.0/CHANGELOG.md) for the full list.
+Coming from 2.9.0 or earlier? 2.10.0 was a security release. See the [changelog](https://github.com/Lwb89dev/outkast/blob/v2.10.1/CHANGELOG.md).

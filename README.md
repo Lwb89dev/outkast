@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/Lwb89dev/outkast/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-6430D5?style=for-the-badge" alt="MIT License"></a>
   <a href="https://github.com/Lwb89dev/outkast"><img src="https://img.shields.io/badge/status-active%20development-222?style=for-the-badge" alt="Active development"></a>
-  <a href="https://github.com/Lwb89dev/outkast/releases/tag/v2.10.0"><img src="https://img.shields.io/badge/release-v2.10.0-EA5833?style=for-the-badge" alt="Release v2.10.0"></a>
+  <a href="https://github.com/Lwb89dev/outkast/releases/tag/v2.10.1"><img src="https://img.shields.io/badge/release-v2.10.1-EA5833?style=for-the-badge" alt="Release v2.10.1"></a>
 </p>
 
 OUTKAST is an independent social client built from the LibreNostr and [Primal Android](https://github.com/PrimalHQ/primal-android-app) foundations. It keeps the mature Android/Compose and protocol layers while presenting a simpler product organized around **Orbit** navigation (`Feed`, `Inbox`, `Reads`, `Explore`, `Messages`, `Bookmarks`, `You` and `Settings`).
@@ -29,7 +29,7 @@ client  <->  Nostr relays  +  local Room/DataStore
 
 The imported codebase still contains some upstream namespaces and compatibility packages, which are being cleaned up incrementally without breaking in-place upgrades.
 
-The current release is [`v2.10.0`](https://github.com/Lwb89dev/outkast/releases/tag/v2.10.0). Release APKs
+The current release is [`v2.10.1`](https://github.com/Lwb89dev/outkast/releases/tag/v2.10.1). Release APKs
 are signed, `arm64-v8a` only, and published from the [`altRelease`](https://github.com/Lwb89dev/outkast/releases)
 build variant on GitHub Releases and Zapstore.
 
@@ -156,7 +156,7 @@ The APK is written to
 Signed release APKs (`altRelease`, `arm64-v8a` only) are published on the
 [GitHub Releases](https://github.com/Lwb89dev/outkast/releases) page (alongside `SHA256SUMS.txt`) and on
 **Zapstore** via [`zapstore.yaml`](zapstore.yaml). The latest release is
-[`v2.10.0`](https://github.com/Lwb89dev/outkast/releases/tag/v2.10.0). Verify the APK checksum and signature
+[`v2.10.1`](https://github.com/Lwb89dev/outkast/releases/tag/v2.10.1). Verify the APK checksum and signature
 before installing:
 
 ```bash

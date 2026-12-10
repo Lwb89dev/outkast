@@ -8,8 +8,9 @@ break. Each rule names the test that notices when it is broken.
 - Signing in is done with Amber (NIP-55) or a bunker (NIP-46), which keep the key outside the app.
   Reading with an `npub` needs no key. Private keys are not accepted at sign-in.
   (`LoginViewModelTest`)
-- Accounts created in the app keep their key in an encrypted file; the encryption key lives in the
-  Android Keystore. So do accounts imported with an `nsec` by earlier versions.
+- The app does not create accounts. Do not add that back without a way to take the key out.
+- Accounts created in the app before 2.10.1 keep their key in an encrypted file; the encryption key
+  lives in the Android Keystore. So do accounts imported with an `nsec` before 2.10.0.
 - `NostrNotary` is the one place events are signed. What an external or remote signer returns must be
   the event that was asked for, signed by the active account. (`NostrNotarySignerResponseTest`,
   `BunkerResponseAuthorTest`)
