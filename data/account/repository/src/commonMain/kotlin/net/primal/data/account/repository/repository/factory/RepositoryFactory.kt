@@ -1,8 +1,5 @@
 package net.primal.data.account.repository.repository.factory
 
-import de.jensklingenberg.ktorfit.Ktorfit
-import io.ktor.client.plugins.cache.HttpCache
-import net.primal.core.networking.factory.HttpClientFactory
 import net.primal.core.networking.primal.PrimalApiClient
 import net.primal.core.utils.coroutines.createDispatcherProvider
 import net.primal.data.account.local.db.AccountDatabase
@@ -15,10 +12,7 @@ import net.primal.data.account.repository.repository.PushNotificationRepositoryI
 import net.primal.data.account.repository.repository.SessionEventRepositoryImpl
 import net.primal.data.account.repository.repository.SessionRepositoryImpl
 import net.primal.data.account.repository.repository.SignerConnectionInitializer
-import net.primal.data.account.repository.repository.internal.InternalPermissionsRepository
 import net.primal.data.account.repository.repository.internal.InternalRemoteSessionEventRepository
-import net.primal.data.account.signer.remote.api.WellKnownApi
-import net.primal.data.account.signer.remote.api.createWellKnownApi
 import net.primal.domain.account.blossom.BlossomRepository
 import net.primal.domain.account.handler.Nip46EventsHandler
 import net.primal.domain.account.pushnotifications.PushNotificationRepository
@@ -31,25 +25,12 @@ import net.primal.domain.account.repository.SessionRepository
 abstract class RepositoryFactory {
     private val dispatcherProvider = createDispatcherProvider()
 
-    private val httpClient = HttpClientFactory.createHttpClientWithDefaultConfig {
-        install(HttpCache)
-    }
-
-    private val wellKnownApi: WellKnownApi by lazy {
-        Ktorfit.Builder()
-            .baseUrl("https://nostrich.org/")
-            .httpClient(client = httpClient)
-            .build()
-            .createWellKnownApi()
-    }
-
     abstract fun resolveAccountDatabase(): AccountDatabase
 
     fun createConnectionRepository(): ConnectionRepository =
         ConnectionRepositoryImpl(
             database = resolveAccountDatabase(),
             dispatchers = dispatcherProvider,
-            wellKnownApi = wellKnownApi,
         )
 
     fun createLocalAppRepository(): LocalAppRepository =
@@ -78,10 +59,6 @@ abstract class RepositoryFactory {
         SignerConnectionInitializer(
             connectionRepository = connectionRepository,
             sessionRepository = sessionRepository,
-            internalPermissionsRepository = InternalPermissionsRepository(
-                dispatchers = dispatcherProvider,
-                wellKnownApi = wellKnownApi,
-            ),
             internalSessionEventRepository = InternalRemoteSessionEventRepository(
                 accountDatabase = resolveAccountDatabase(),
                 dispatchers = dispatcherProvider,
@@ -92,7 +69,6 @@ abstract class RepositoryFactory {
         PermissionsRepositoryImpl(
             database = resolveAccountDatabase(),
             dispatchers = dispatcherProvider,
-            wellKnownApi = wellKnownApi,
         )
 
     fun createBlossomRepository(primalApiClient: PrimalApiClient): BlossomRepository =

@@ -15,7 +15,7 @@ import net.primal.data.account.local.dao.apps.remote.RemoteAppConnectionData
 import net.primal.data.account.local.db.AccountDatabase
 import net.primal.data.account.repository.mappers.asDomain
 import net.primal.data.account.repository.mappers.asPO
-import net.primal.data.account.signer.remote.api.WellKnownApi
+import net.primal.data.account.repository.repository.internal.BundledPermissions
 import net.primal.data.account.signer.remote.utils.PERM_ID_CONNECT
 import net.primal.data.account.signer.remote.utils.PERM_ID_LOGOUT
 import net.primal.data.account.signer.remote.utils.PERM_ID_PING
@@ -29,7 +29,6 @@ import net.primal.shared.data.local.encryption.asEncryptable
 class ConnectionRepositoryImpl(
     private val database: AccountDatabase,
     private val dispatchers: DispatcherProvider,
-    private val wellKnownApi: WellKnownApi,
 ) : ConnectionRepository {
 
     override fun observeAllConnections(signerPubKey: String): Flow<List<RemoteAppConnection>> =
@@ -140,7 +139,7 @@ class ConnectionRepositoryImpl(
         withContext(dispatchers.io()) {
             runCatching {
                 val newPermissions = if (trustLevel == TrustLevel.Medium) {
-                    wellKnownApi.getMediumTrustPermissions().allowPermissions.map {
+                    BundledPermissions.mediumTrust.map {
                         AppPermissionData(
                             permissionId = it,
                             appIdentifier = clientPubKey,

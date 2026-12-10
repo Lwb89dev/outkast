@@ -8,7 +8,7 @@ import net.primal.core.utils.onSuccess
 import net.primal.core.utils.runCatching
 import net.primal.data.account.local.dao.apps.AppRequestState
 import net.primal.data.account.local.dao.apps.SignerMethodType
-import net.primal.data.account.repository.repository.internal.InternalPermissionsRepository
+import net.primal.data.account.repository.repository.internal.BundledPermissions
 import net.primal.data.account.repository.repository.internal.InternalRemoteSessionEventRepository
 import net.primal.data.account.signer.remote.model.RemoteSignerMethodResponse
 import net.primal.domain.account.model.AppPermission
@@ -40,7 +40,6 @@ class SignerConnectionInitializer internal constructor(
     private val connectionRepository: ConnectionRepository,
     private val sessionRepository: SessionRepository,
     private val internalSessionEventRepository: InternalRemoteSessionEventRepository,
-    private val internalPermissionsRepository: InternalPermissionsRepository,
 ) {
     suspend fun initialize(
         signerPubKey: String,
@@ -76,7 +75,7 @@ class SignerConnectionInitializer internal constructor(
             appConnection
         }
 
-    private suspend fun parseConnectionUrlOrThrow(
+    private fun parseConnectionUrlOrThrow(
         signerPubKey: String,
         userPubKey: String,
         connectionUrl: String,
@@ -147,15 +146,12 @@ class SignerConnectionInitializer internal constructor(
             } ?: emptyList()
     }
 
-    private suspend fun getMediumTrustPermissions(clientPubKey: String): List<AppPermission> =
-        internalPermissionsRepository
-            .getMediumTrustPermissions()
-            .getOrNull()
-            ?.map {
-                AppPermission(
-                    permissionId = it,
-                    appIdentifier = clientPubKey,
-                    action = AppPermissionAction.Approve,
-                )
-            } ?: emptyList()
+    private fun getMediumTrustPermissions(clientPubKey: String): List<AppPermission> =
+        BundledPermissions.mediumTrust.map {
+            AppPermission(
+                permissionId = it,
+                appIdentifier = clientPubKey,
+                action = AppPermissionAction.Approve,
+            )
+        }
 }

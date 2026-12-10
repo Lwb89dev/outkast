@@ -17,7 +17,7 @@ import net.primal.data.account.local.dao.apps.AppRequestState
 import net.primal.data.account.repository.builders.LocalSignerMethodResponseBuilder
 import net.primal.data.account.repository.mappers.getRequestType
 import net.primal.data.account.repository.repository.InternalLocalSessionEventRepository
-import net.primal.data.account.repository.repository.internal.InternalPermissionsRepository
+import net.primal.data.account.repository.repository.internal.BundledPermissions
 import net.primal.data.account.repository.repository.internal.InternalSessionRepository
 import net.primal.data.account.repository.repository.internal.model.UpdateAppSessionEventRequest
 import net.primal.data.account.signer.local.model.LocalSignerMethod
@@ -36,7 +36,6 @@ internal class LocalSignerServiceImpl internal constructor(
     private val localAppRepository: LocalAppRepository,
     private val permissionsRepository: PermissionsRepository,
     private val localSignerMethodResponseBuilder: LocalSignerMethodResponseBuilder,
-    private val internalPermissionsRepository: InternalPermissionsRepository,
     private val internalSessionRepository: InternalSessionRepository,
     private val internalSessionEventRepository: InternalLocalSessionEventRepository,
 ) : LocalSignerService {
@@ -244,7 +243,7 @@ internal class LocalSignerServiceImpl internal constructor(
     override suspend fun addNewApp(app: LocalApp): Result<Unit> =
         runCatching {
             val defaultPermissions = if (app.trustLevel == TrustLevel.Medium) {
-                internalPermissionsRepository.getMediumTrustPermissions().getOrThrow()
+                BundledPermissions.mediumTrust
             } else {
                 emptyList()
             }.map { permissionId ->
