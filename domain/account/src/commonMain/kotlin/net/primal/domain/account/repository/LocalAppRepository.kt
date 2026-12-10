@@ -20,4 +20,7 @@ interface LocalAppRepository {
     suspend fun updateTrustLevel(identifier: String, trustLevel: TrustLevel): Result<Unit>
 
     suspend fun deleteApp(identifier: String): Result<Unit>
+
+    /** Forgets every app that was allowed to use this account, along with what it was allowed to do. */
+    suspend fun deleteAppsByUser(userPubKey: String): Result<Unit>
 }

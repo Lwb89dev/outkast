@@ -90,6 +90,16 @@ class LocalAppRepositoryImpl(
             }
         }
 
+    override suspend fun deleteAppsByUser(userPubKey: String): Result<Unit> =
+        withContext(dispatchers.io()) {
+            runCatching {
+                database.withTransaction {
+                    database.localApps().findIdentifiersByUser(userPubKey = userPubKey)
+                        .forEach { deleteEverythingForIdentifier(it) }
+                }
+            }
+        }
+
     private suspend inline fun deleteEverythingForIdentifier(identifier: String) {
         database.appPermissions().deletePermissions(appIdentifier = identifier)
         database.appSessions().deleteAllSessionsByApp(appIdentifier = identifier)

@@ -31,6 +31,9 @@ interface LocalAppDao {
     @Query("UPDATE LocalAppData SET trustLevel = :trustLevel WHERE identifier = :identifier")
     suspend fun updateTrustLevel(identifier: String, trustLevel: TrustLevel)
 
+    @Query("SELECT identifier FROM LocalAppData WHERE userPubKey = :userPubKey")
+    suspend fun findIdentifiersByUser(userPubKey: String): List<String>
+
     @Query("DELETE FROM LocalAppData WHERE identifier = :identifier")
     suspend fun deleteApp(identifier: String)
 }

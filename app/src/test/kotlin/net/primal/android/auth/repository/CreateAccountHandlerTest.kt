@@ -65,6 +65,7 @@ class CreateAccountHandlerTest {
         userRepository = userRepository,
         accountsStore = accountsStore,
         connectionRepository = connectionRepository,
+        localAppRepository = mockk(relaxed = true),
         nwcRepository = mockk(relaxed = true),
     )
 

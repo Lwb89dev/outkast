@@ -8,6 +8,7 @@ import net.primal.android.user.credentials.CredentialsStore
 import net.primal.android.user.repository.UserRepository
 import net.primal.android.wallet.nwc.NwcRepository
 import net.primal.domain.account.repository.ConnectionRepository
+import net.primal.domain.account.repository.LocalAppRepository
 import net.primal.domain.nostr.cryptography.utils.hexToNpubHrp
 
 @Singleton
@@ -17,6 +18,7 @@ class AuthRepository @Inject constructor(
     private val userRepository: UserRepository,
     private val accountsStore: UserAccountsStore,
     private val connectionRepository: ConnectionRepository,
+    private val localAppRepository: LocalAppRepository,
     private val nwcRepository: NwcRepository,
 ) {
     suspend fun loginWithNsec(nostrKey: String): String {
@@ -62,6 +64,8 @@ class AuthRepository @Inject constructor(
         }
 
         connectionRepository.removeConnectionsByUserPubKey(userPubKey = pubkey)
+        // Signing in again later must not hand other apps back what they were allowed before.
+        localAppRepository.deleteAppsByUser(userPubKey = pubkey)
         nwcRepository.disconnect(userId = pubkey)
         userRepository.removeUserAccountById(pubkey = pubkey)
         credentialsStore.removeCredentialByNpub(npub = pubkey.hexToNpubHrp())
