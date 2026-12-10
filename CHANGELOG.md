@@ -9,6 +9,53 @@ the LibreNostr/OUTKAST fork on top of the imported `3.5.25` baseline.
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-10
+
+A security release. Please update.
+
+### Changed
+
+- **Signing in with a private key (`nsec`) is gone.** Use Amber or a bunker, which keep your key
+  outside the app, or paste your `npub` to read only.
+- **Accounts you are already signed into keep working**, and "Get started" still creates a new one.
+- **Before you sign out, make sure you have your key.** If you signed in with an `nsec`, getting back
+  in means importing that key into Amber or a bunker, so check you still have it. An account created
+  inside OUTKAST has its key only in the app, which does not currently show it: signing out of one, or
+  uninstalling, loses it for good.
+
+### Security
+
+- Another app on your phone could make OUTKAST upload files from its own private storage, or open any
+  screen with whatever it chose.
+- A malicious relay could pass off someone else's follow list, relay list or message inbox as yours or
+  a contact's.
+- What Amber or a bunker sends back is now checked: it has to be exactly what you approved, signed by
+  your account.
+- A private reply could be liked, reposted, zapped or answered in public from notifications and the
+  media gallery. It can't any more.
+- What a connected app could do without asking was set by a list downloaded from a website outside the
+  project. The list is now part of the app and approves nothing on its own.
+- With Tor on, avatars, article images and some notification icons were fetched without it.
+- Invoice confirmation now shows where the money goes, and a second invoice can't take the place of
+  the one you are reading.
+- Notes, profiles and other people's relay lists can no longer make the app talk to devices on your
+  local network. Lightning and NIP-05 addresses must be on public HTTPS or onion servers.
+- A single message from a relay could crash the app.
+- Keys and connection secrets could end up in a log you had chosen to record.
+- A failed sign-in could delete a key that was already saved.
+- Updated the Jackson and Bouncy Castle libraries.
+
+The script injection reported in Primal's web app
+([primal-web-app#253](https://github.com/PrimalHQ/primal-web-app/issues/253)) does not affect OUTKAST.
+Details of everything above are in the
+[audit report](https://github.com/Lwb89dev/outkast/blob/v2.10.0/docs/security/SECURITY_AUDIT_REPORT.md).
+
+### Fixed
+
+- **Muted words now hide notes.** They were saved but never applied.
+- The permissions screen of connected apps loads again.
+- A failed media download no longer saves the server's error page as your file.
+
 ## [2.9.0] - 2026-12-03
 
 ### Added
