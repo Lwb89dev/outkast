@@ -14,6 +14,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import net.primal.core.utils.security.LocalHosts
 import net.primal.data.local.dao.profiles.Nip05VerificationData
 import net.primal.data.local.dao.profiles.Nip05VerificationDataDao
 import net.primal.domain.profile.Nip05VerificationService
@@ -238,7 +239,8 @@ class Nip05VerificationServiceImpl(
             }
         }
 
-        if (!VALID_DOMAIN.matches(domain)) {
+        // The domain comes from someone else's profile: it must not name this device or its network.
+        if (!VALID_DOMAIN.matches(domain) || LocalHosts.isLocal(domain)) {
             Napier.d(tag = TAG) { "Invalid NIP-05 domain." }
             return VerificationResult(status = Nip05VerificationStatus.FAILED)
         }
