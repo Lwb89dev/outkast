@@ -13,6 +13,9 @@ android-minSdk = "26"
 appcompat = "1.7.1"
 bignum = "0.3.10"
 bitcoinj-core = "0.17.1"
+# Not used directly: raised above what bitcoinj and Quartz ask for, see app/build.gradle.kts.
+bouncycastle = "1.85"
+jackson = "2.21.7"
 biometric = "1.4.0-alpha07"
 camera = "1.5.2"
 compose-bom = "2026.06.00"
@@ -255,6 +258,8 @@ secp256k1-kmp-jvm = { module = "fr.acinq.secp256k1:secp256k1-kmp-jvm", version.r
 secp256k1-kmp-jni-android = { module = "fr.acinq.secp256k1:secp256k1-kmp-jni-android", version.ref = "acinq-secp256k1-kmp" }
 secp256k1-kmp-jni-jvm = { module = "fr.acinq.secp256k1:secp256k1-kmp-jni-jvm", version.ref = "acinq-secp256k1-kmp" }
 bitcoinj-core = { module = "org.bitcoinj:bitcoinj-core", version.ref = "bitcoinj-core" }
+bouncycastle-provider = { module = "org.bouncycastle:bcprov-jdk15to18", version.ref = "bouncycastle" }
+jackson-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson" }
 
 #Security
 androidx-collection = { module = "androidx.collection:collection", version.ref = "collection" }

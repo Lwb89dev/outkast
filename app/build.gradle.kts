@@ -423,6 +423,13 @@ dependencies {
 
     implementation(libs.lightning.kmp)
     implementation(libs.bitcoinj.core)
+
+    // Security fixes in libraries that arrive through other ones. Jackson reads the JSON of private
+    // messages (through Quartz), which is written by other people.
+    implementation(platform(libs.jackson.bom))
+    constraints {
+        implementation(libs.bouncycastle.provider)
+    }
     implementation(libs.secp256k1.kmp.jvm)
     implementation(libs.secp256k1.kmp.jni.android)
     testImplementation(libs.secp256k1.kmp.jni.jvm)
