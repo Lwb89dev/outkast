@@ -14,6 +14,7 @@ import net.primal.android.user.domain.UserRelays
 import net.primal.android.user.repository.RelayRepository
 import net.primal.core.utils.coroutines.DispatcherProvider
 import net.primal.core.utils.runCatching
+import net.primal.core.utils.security.UriPolicy
 
 /**
  * Widens where [RelaysSocketManager]'s shared query pool actually reads from, without changing
@@ -114,7 +115,9 @@ class OutboxRelayCoordinator @Inject constructor(
 internal fun List<UserRelays>.topWriteRelays(maxRelays: Int): List<Relay> {
     val authorsByRelay: Map<String, Set<String>> = buildMap<String, MutableSet<String>> {
         this@topWriteRelays.forEach { userRelays ->
-            userRelays.relays.filter { it.write }.forEach { relay ->
+            // These lists are other people's: none of them gets to name an address on this device
+            // or its network.
+            userRelays.relays.filter { it.write && UriPolicy.isPublicRelay(it.url) }.forEach { relay ->
                 getOrPut(relay.url) { mutableSetOf() }.add(userRelays.pubkey)
             }
         }

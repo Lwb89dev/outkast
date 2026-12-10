@@ -41,6 +41,7 @@ import net.primal.android.user.domain.cleanWebSocketUrl
 import net.primal.core.utils.coroutines.DispatcherProvider
 import net.primal.core.utils.onFailure
 import net.primal.core.utils.runCatching
+import net.primal.core.utils.security.UriPolicy
 import net.primal.domain.messages.Nip17Message
 import net.primal.domain.messages.Nip17RelayListNotFoundException
 import net.primal.domain.messages.Nip17Transport
@@ -69,7 +70,7 @@ class Nip17TransportImpl @Inject constructor(
      * once per inbox poll. A relay list is a slow-moving replaceable event, so re-reading it on
      * every message bought nothing and made each send wait out two query timeouts.
      */
-    private val deliveryRelayCache = ConcurrentHashMap<String, List<Relay>>()
+    private val deliveryRelayCache = ConcurrentHashMap<Pair<String, Boolean>, List<Relay>>()
 
     /** Declared kind-10050 inboxes only, kept separately because strict sends must not see the
      * fallback chain's guesses as if the recipient had announced them. */
@@ -184,12 +185,13 @@ class Nip17TransportImpl @Inject constructor(
         requireAnnouncedInbox: Boolean,
         create: suspend (LibreNostrQuartzSigner) -> Nip17Delivery,
     ): Nip17Message {
+        val toSelf = receiverId == userId
         val receiverRelays = when {
-            requireAnnouncedInbox -> findAnnouncedInbox(receiverId)
+            requireAnnouncedInbox -> findAnnouncedInbox(receiverId, own = toSelf)
                 .ifEmpty { throw Nip17RelayListNotFoundException(receiverId) }
-            else -> findDeliveryRelays(receiverId)
+            else -> findDeliveryRelays(receiverId, own = toSelf)
         }
-        val senderRelays = findDeliveryRelays(userId)
+        val senderRelays = findDeliveryRelays(userId, own = true)
         Napier.i {
             "NIP-17 delivery: receiver=${receiverRelays.joinToString { it.url }} " +
                 "sender=${senderRelays.joinToString { it.url }}"
@@ -218,7 +220,7 @@ class Nip17TransportImpl @Inject constructor(
     }
 
     override suspend fun resolveInboxRelays(userId: String): List<String> =
-        findDeliveryRelays(userId).map { it.url }
+        findDeliveryRelays(userId, own = false).map { it.url }
 
     /**
      * Both the fetch and the decrypt happen off the caller's dispatcher, unconditionally.
@@ -361,12 +363,19 @@ class Nip17TransportImpl @Inject constructor(
     }
 
     /** The recipient's declared NIP-17 inbox (kind 10050), cached for the process lifetime. */
-    private suspend fun findAnnouncedInbox(userId: String): List<Relay> {
-        inboxCache[userId]?.let { return it }
+    private suspend fun findAnnouncedInbox(userId: String, own: Boolean): List<Relay> {
+        inboxCache[userId]?.let { return it.allowedFor(own) }
         val resolved = queryAnnouncedInbox(userId)
         if (resolved.isNotEmpty()) inboxCache[userId] = resolved
-        return resolved
+        return resolved.allowedFor(own)
     }
+
+    /**
+     * A relay list says whatever its author wrote. Somebody else's cannot send this app to an
+     * address on the user's device or network; the user's own may, since a relay at home is theirs
+     * to choose.
+     */
+    private fun List<Relay>.allowedFor(own: Boolean) = if (own) this else filter { UriPolicy.isPublicRelay(it.url) }
 
     private suspend fun queryAnnouncedInbox(userId: String): List<Relay> {
         val event = relays.query(
@@ -397,18 +406,19 @@ class Nip17TransportImpl @Inject constructor(
      * A gift wrap is always published with write enabled: the read/write marker states the
      * recipient's subscription preference, not the sender's permission to deliver there.
      */
-    private suspend fun findDeliveryRelays(userId: String): List<Relay> {
-        deliveryRelayCache[userId]?.let { return it }
+    private suspend fun findDeliveryRelays(userId: String, own: Boolean): List<Relay> {
+        deliveryRelayCache[userId to own]?.let { return it }
 
-        val resolved = findAnnouncedInbox(userId)
-            .ifEmpty { findNip65ReadRelays(userId) }
-            .ifEmpty { relays.configuredUserRelays(userId).filter { it.read } }
+        val resolved = findAnnouncedInbox(userId, own)
+            .ifEmpty { findNip65ReadRelays(userId).allowedFor(own) }
+            // Also holds lists fetched for other people, so it is not trusted more than the above.
+            .ifEmpty { relays.configuredUserRelays(userId).filter { it.read }.allowedFor(own) }
             .ifEmpty { FALLBACK_RELAY_URLS.map { Relay(url = it, read = true, write = true) } }
             .distinctBy { it.url }
             .take(MAX_DM_RELAYS)
             .map { it.copy(read = true, write = true) }
 
-        if (resolved.isNotEmpty()) deliveryRelayCache[userId] = resolved
+        if (resolved.isNotEmpty()) deliveryRelayCache[userId to own] = resolved
         return resolved
     }
 
@@ -429,7 +439,7 @@ class Nip17TransportImpl @Inject constructor(
      * because that is precisely when a sender would have fallen back to it.
      */
     private suspend fun ownInboxRelays(userId: String): List<Relay> {
-        val announced = findAnnouncedInbox(userId)
+        val announced = findAnnouncedInbox(userId, own = true)
         val bootstrap = when {
             announced.isEmpty() -> FALLBACK_RELAY_URLS.map { Relay(url = it, read = true, write = true) }
             else -> emptyList()

@@ -20,6 +20,26 @@ import org.junit.Test
 class OutboxRelayCoordinatorTest {
 
     @Test
+    fun `an author cannot send the app to a relay on the user's device or network`() {
+        val local = listOf(
+            "ws://127.0.0.1:4869",
+            "ws://localhost",
+            "ws://printer.local",
+            "wss://192.168.1.1",
+            "wss://10.0.0.1",
+            "ws://cleartext.example.com",
+        )
+        val userRelays = listOf(
+            UserRelays(
+                pubkey = "author1",
+                relays = (local + "wss://public.example.com").map { Relay(url = it, read = true, write = true) },
+            ),
+        )
+
+        userRelays.topWriteRelays(maxRelays = 10).map { it.url } shouldBe listOf("wss://public.example.com")
+    }
+
+    @Test
     fun `the relay covering the most authors is picked first`() {
         val userRelays = listOf(
             UserRelays(
