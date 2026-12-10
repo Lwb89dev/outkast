@@ -22,6 +22,9 @@ class EncryptionManager(
     companion object {
         private const val KEY_STORE_PROVIDER = "AndroidKeyStore"
         private const val GCM_TAG_LENGTH_BITS = 128
+
+        // Shared by every instance: they all use the same Keystore.
+        private val keyCreationLock = Any()
     }
 
     private val transformation = "$algorithm/$blockMode/$padding"
@@ -49,10 +52,13 @@ class EncryptionManager(
         }
     }
 
-    private fun resolveSecretKey(keyAlias: String): SecretKey {
-        val existingKey = keyStore.getEntry(keyAlias, null) as? KeyStore.SecretKeyEntry
-        return existingKey?.secretKey ?: createSecretKey(keyAlias)
-    }
+    // Locked, because generating a key replaces whatever has the same alias: two first uses at once
+    // would leave one of them having encrypted with a key that no longer exists.
+    private fun resolveSecretKey(keyAlias: String): SecretKey =
+        synchronized(keyCreationLock) {
+            val existingKey = keyStore.getEntry(keyAlias, null) as? KeyStore.SecretKeyEntry
+            existingKey?.secretKey ?: createSecretKey(keyAlias)
+        }
 
     private fun createSecretKey(keyAlias: String): SecretKey {
         val keyGenerator = KeyGenerator.getInstance(algorithm, KEY_STORE_PROVIDER)
