@@ -98,6 +98,17 @@ class CredentialsStore @Inject constructor(
         return userPubkeyHex
     }
 
+    suspend fun snapshot(): Set<Credential> = persistence.data.first()
+
+    /**
+     * Undoes a login that did not complete: removes what was saved for [npub] since [snapshot] was
+     * taken. Anything that was already there stays, since it may be the only copy of a key.
+     */
+    suspend fun removeCredentialsAddedSince(snapshot: Set<Credential>, npub: String) =
+        persistence.updateData { current ->
+            current.filterNot { cred -> cred.npub == npub && cred !in snapshot }.toSet()
+        }
+
     suspend fun removeCredentialByNsec(nsec: String) =
         persistence.updateData {
             it.filterNot { cred -> cred.nsec == nsec }.toSet()

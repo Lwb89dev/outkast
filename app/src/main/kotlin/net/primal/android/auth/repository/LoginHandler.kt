@@ -11,7 +11,6 @@ import net.primal.android.user.repository.UserRepository
 import net.primal.core.utils.coroutines.DispatcherProvider
 import net.primal.core.utils.runCatching
 import net.primal.domain.nostr.NostrEvent
-import net.primal.domain.nostr.cryptography.utils.assureValidNsec
 import net.primal.domain.nostr.cryptography.utils.hexToNpubHrp
 
 class LoginHandler @Inject constructor(
@@ -28,6 +27,7 @@ class LoginHandler @Inject constructor(
         credentialType: CredentialType,
         authorizationEvent: NostrEvent?,
     ) = withContext(dispatchers.io()) {
+        val savedBefore = credentialsStore.snapshot()
         val userId = saveCredentials(credentialType = credentialType, nostrKey = nostrKey)
         try {
             completeLogin(
@@ -36,7 +36,7 @@ class LoginHandler @Inject constructor(
                 credentialType = credentialType,
             )
         } catch (exception: Exception) {
-            removeCredentials(credentialType = credentialType, nostrKey = nostrKey)
+            credentialsStore.removeCredentialsAddedSince(savedBefore, npub = userId.hexToNpubHrp())
             throw exception
         }
     }
@@ -74,17 +74,6 @@ class LoginHandler @Inject constructor(
         }
     }
 
-    private suspend fun removeCredentials(credentialType: CredentialType, nostrKey: String) {
-        when (credentialType) {
-            CredentialType.PublicKey, CredentialType.ExternalSigner ->
-                credentialsStore.removeCredentialByNpub(npub = nostrKey)
-
-            CredentialType.PrivateKey -> credentialsStore.removeCredentialByNsec(nsec = nostrKey.assureValidNsec())
-
-            CredentialType.InternalSigner, CredentialType.RemoteSigner -> Unit
-        }
-    }
-
     /**
      * A bunker connection doesn't fit [login]'s single `nostrKey` shape: the handshake with the
      * bunker has to happen first, over a relay, before there's even a `userId` to save credentials
@@ -94,6 +83,7 @@ class LoginHandler @Inject constructor(
     suspend fun loginWithBunker(bunkerUrl: String): String =
         withContext(dispatchers.io()) {
             val connection = bunkerLoginClient.connect(bunkerUrl)
+            val savedBefore = credentialsStore.snapshot()
             val userId = credentialsStore.saveRemoteSignerConnection(
                 userPubkeyHex = connection.userPubkeyHex,
                 remoteSignerPubkey = connection.bunkerPubkey,
@@ -105,7 +95,7 @@ class LoginHandler @Inject constructor(
                 completeBunkerLogin(connection = connection, userId = userId)
                 userId
             } catch (exception: Exception) {
-                credentialsStore.removeCredentialByNpub(npub = userId.hexToNpubHrp())
+                credentialsStore.removeCredentialsAddedSince(savedBefore, npub = userId.hexToNpubHrp())
                 throw exception
             }
         }

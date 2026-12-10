@@ -19,6 +19,7 @@ import net.primal.core.testing.CoroutinesTestRule
 import net.primal.core.testing.FakeDataStore
 import net.primal.domain.common.exception.NetworkException
 import net.primal.domain.nostr.cryptography.NostrKeyPair
+import net.primal.domain.nostr.cryptography.utils.hexToNpubHrp
 import org.junit.Rule
 import org.junit.Test
 
@@ -124,6 +125,49 @@ class LoginHandlerTest {
             )
 
             coVerify { relayRepository.ensureLocalBootstrapRelays(expectedUserId) }
+        }
+
+    @Test
+    fun aFailedLogin_keepsTheKeyThatWasAlreadySaved() =
+        runTest {
+            val saved = Credential(nsec = nsec, npub = expectedUserId.hexToNpubHrp(), type = CredentialType.PrivateKey)
+            val persistence = FakeDataStore(setOf(saved))
+            val loginHandler = createLoginHandler(
+                credentialsStore = CredentialsStore(persistence = persistence),
+                userRepository = mockk(relaxed = true) {
+                    coEvery { ensureLocalUserAccount(any()) } throws NetworkException()
+                },
+            )
+
+            // The same account again, this time as a read-only npub, and the same key again.
+            runCatching { loginHandler.login(saved.npub, CredentialType.PublicKey, authorizationEvent = null) }
+            runCatching { loginHandler.login(nsec, CredentialType.PrivateKey, authorizationEvent = null) }
+
+            persistence.latestData.toList() shouldBe listOf(saved)
+        }
+
+    @Test
+    fun aFailedBunkerLogin_keepsTheKeyThatWasAlreadySaved() =
+        runTest {
+            val connection = bunkerConnection()
+            val saved = Credential(
+                nsec = nsec,
+                npub = connection.userPubkeyHex.hexToNpubHrp(),
+                type = CredentialType.PrivateKey,
+            )
+            val persistence = FakeDataStore(setOf(saved))
+            val loginHandler = createLoginHandler(
+                credentialsStore = CredentialsStore(persistence = persistence),
+                userRepository = mockk(relaxed = true) {
+                    coEvery { ensureLocalUserAccount(any()) } throws NetworkException()
+                },
+                // A bunker can answer with any public key, including one already saved here.
+                bunkerLoginClient = mockk { coEvery { connect(any()) } returns connection },
+            )
+
+            runCatching { loginHandler.loginWithBunker("bunker://remote-signer") }
+
+            persistence.latestData.toList() shouldBe listOf(saved)
         }
 
     @Test
