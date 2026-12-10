@@ -98,6 +98,12 @@ private fun ConfirmInvoiceDialog(
                 pending.description?.takeIf { it.isNotBlank() }?.let {
                     Text(text = it, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 }
+                // The description is whatever the author wrote; this is who actually gets paid.
+                Text(
+                    text = stringResource(R.string.wallet_confirm_destination, pending.destination),
+                    style = AppTheme.typography.bodySmall,
+                    color = AppTheme.colorScheme.onSurfaceVariant,
+                )
                 if (pending.expired) {
                     Text(
                         text = stringResource(R.string.feed_lightning_invoice_expired),

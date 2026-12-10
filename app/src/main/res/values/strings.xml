@@ -1497,6 +1497,7 @@
     <string name="wallet_no_lightning_app">No Lightning wallet app is installed.</string>
     <string name="wallet_confirm_title">Pay %1$s sats?</string>
     <string name="wallet_confirm_pay">Pay</string>
+    <string name="wallet_confirm_destination">Pays Lightning node %1$s</string>
     <string name="wallet_confirm_other_app">Other wallet app</string>
     <string name="wallet_error_insufficient_balance">Not enough funds in the wallet.</string>
     <string name="wallet_error_quota_exceeded">The spending limit of this connection is used up.</string>

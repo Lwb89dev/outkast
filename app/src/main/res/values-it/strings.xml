@@ -1391,6 +1391,7 @@
     <string name="wallet_no_lightning_app">Nessuna app portafoglio Lightning installata.</string>
     <string name="wallet_confirm_title">Pagare %1$s sat?</string>
     <string name="wallet_confirm_pay">Paga</string>
+    <string name="wallet_confirm_destination">Paga il nodo Lightning %1$s</string>
     <string name="wallet_confirm_other_app">Altra app</string>
     <string name="wallet_error_insufficient_balance">Fondi insufficienti nel portafoglio.</string>
     <string name="wallet_error_quota_exceeded">Il limite di spesa di questa connessione è esaurito.</string>

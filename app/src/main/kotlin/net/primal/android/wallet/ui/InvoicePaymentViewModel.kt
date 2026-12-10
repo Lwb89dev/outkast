@@ -1,5 +1,6 @@
 package net.primal.android.wallet.ui
 
+import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,6 +27,8 @@ data class PendingInvoice(
     val invoice: String,
     val amountInSats: Long,
     val description: String?,
+    /** The public key of the Lightning node the money goes to, as signed into the invoice. */
+    val destination: String,
     val expired: Boolean,
     val paying: Boolean = false,
 )
@@ -55,24 +58,32 @@ class InvoicePaymentViewModel @Inject constructor(
     private val _effects = Channel<InvoicePaymentEffect>(Channel.BUFFERED)
     val effects = _effects.receiveAsFlow()
 
+    @VisibleForTesting
+    internal var currentTimeSeconds: () -> Long = { Instant.now().epochSecond }
+
     fun requestPayment(invoice: String) {
         viewModelScope.launch {
             if (_state.value != null) return@launch
             val userId = activeAccountStore.activeUserId()
-            val parsed = Bolt11Invoice.read(invoice.removePrefix("lightning:"))
-                .takeIf { it.isSuccess }?.get()
-            val amountMsats = parsed?.amount?.msat
+            val parsed = invoice.parseBolt11OrNull()
+            val amountMsats = parsed?.amount?.msat?.takeIf { it in 1..MAX_MSATS }
             if (nwcRepository.findConnection(userId) == null || parsed == null || amountMsats == null) {
                 _effects.send(InvoicePaymentEffect.OpenExternalWallet(invoice))
                 return@launch
             }
-            _state.value = PendingInvoice(
-                userId = userId,
-                invoice = invoice,
-                // Rounded up: the dialog must never promise less than what leaves the wallet.
-                amountInSats = (amountMsats + MSATS_IN_SATS - 1) / MSATS_IN_SATS,
-                description = parsed.description,
-                expired = parsed.isExpired(currentTimestampSeconds = Instant.now().epochSecond),
+            // Only if nothing is on screen: a request that was still being looked up must not
+            // replace the invoice the user is reading with another one.
+            _state.compareAndSet(
+                expect = null,
+                update = PendingInvoice(
+                    userId = userId,
+                    invoice = invoice,
+                    // Rounded up: the dialog must never promise less than what leaves the wallet.
+                    amountInSats = (amountMsats + MSATS_IN_SATS - 1) / MSATS_IN_SATS,
+                    description = parsed.description,
+                    destination = parsed.nodeId.toString(),
+                    expired = parsed.isExpired(currentTimestampSeconds = currentTimeSeconds()),
+                ),
             )
         }
     }
@@ -91,6 +102,11 @@ class InvoicePaymentViewModel @Inject constructor(
     fun confirm() {
         val pending = _state.value ?: return
         if (pending.paying || pending.expired) return
+        // The dialog may have been open for a while.
+        if (pending.invoice.parseBolt11OrNull()?.isExpired(currentTimeSeconds()) != false) {
+            _state.value = pending.copy(expired = true)
+            return
+        }
         _state.value = pending.copy(paying = true)
         viewModelScope.launch {
             val outcome = try {
@@ -110,3 +126,9 @@ class InvoicePaymentViewModel @Inject constructor(
         }
     }
 }
+
+private fun String.parseBolt11OrNull(): Bolt11Invoice? =
+    Bolt11Invoice.read(removePrefix("lightning:")).takeIf { it.isSuccess }?.get()
+
+/** All the bitcoin there will ever be, in millisatoshi: anything above is not a real amount. */
+private const val MAX_MSATS = 21_000_000L * 100_000_000L * 1_000L
