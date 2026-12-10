@@ -9,6 +9,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.test.runTest
 import net.primal.android.core.serialization.datastore.StringSerializer
@@ -158,7 +159,8 @@ class ActiveAccountStoreTest {
             )
 
             activeAccountStore.clearActiveUserAccount()
-            advanceUntilIdleAndDelay()
+            // The new id arrives from DataStore's own thread, which virtual time does not wait for.
+            activeAccountStore.activeUserId.first { it.isEmpty() }
 
             val actual = activeAccountStore.activeAccountState.firstOrNull()
             actual shouldBe ActiveUserAccountState.NoUserAccount
