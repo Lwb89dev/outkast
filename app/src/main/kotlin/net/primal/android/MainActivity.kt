@@ -31,6 +31,8 @@ import net.primal.android.navigation.PrimalAppNavigation
 import net.primal.android.navigation.asUrlDecoded
 import net.primal.android.navigation.navigateToNostrConnectBottomSheet
 import net.primal.android.navigation.nostrUriToWebDeepLinkOrNull
+import net.primal.android.navigation.ownsContentAuthority
+import net.primal.android.navigation.sanitizeAsExternal
 import net.primal.android.nostr.notary.NostrNotary
 import net.primal.android.nostr.notary.NostrNotary.NotarySideEffect
 import net.primal.android.nostrconnect.utils.isNostrConnectUrl
@@ -66,6 +68,7 @@ class MainActivity : PrimalActivity() {
         super.onCreate(savedInstanceState)
 
         intent?.apply {
+            sanitizeAsExternal(this@MainActivity::ownsContentAuthority)
             mapNostrUriToWebDeepLink()
             optOutOfNavigationTaskRestart()
         }
@@ -134,6 +137,7 @@ class MainActivity : PrimalActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        intent.sanitizeAsExternal(::ownsContentAuthority)
         intent.mapNostrUriToWebDeepLink()
         intent.optOutOfNavigationTaskRestart()
         deepLinkIntents.tryEmit(intent)
