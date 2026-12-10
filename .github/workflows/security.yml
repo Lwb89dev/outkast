@@ -57,4 +57,4 @@ jobs:
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', 'gradle/libs.versions.toml') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
-      - run: ./gradlew testDebugUnitTest allTests
+      - run: ./gradlew testDebugUnitTest allTests --continue
