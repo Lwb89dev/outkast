@@ -8,6 +8,8 @@ import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.Transaction
 import kotlinx.coroutines.flow.Flow
+import net.primal.data.local.dao.mutes.MUTED_WORD
+import net.primal.data.local.dao.mutes.MUTED_WORDS
 import net.primal.data.local.db.NotificationPagingSourceDaoReturnTypeConverter
 
 @Dao
@@ -50,6 +52,13 @@ interface NotificationDao {
                   SELECT 1 FROM MutedItemData m
                   WHERE m.ownerId = n.ownerId AND m.type = 'User' AND m.item = n.actionUserId
               )
+              AND NOT EXISTS (
+                  $MUTED_WORDS AND MutedWord.ownerId = n.ownerId AND EXISTS (
+                      SELECT 1 FROM PostData
+                      WHERE PostData.postId = n.actionPostId AND PostData.authorId != n.ownerId
+                          AND instr(lower(PostData.content), $MUTED_WORD) > 0
+                  )
+              )
             GROUP BY CASE
                 WHEN n.type = 'NEW_USER_FOLLOWED_YOU'
                     THEN 'follow-day-' || ((n.createdAt + :utcOffsetSeconds) / 86400)
@@ -78,6 +87,13 @@ interface NotificationDao {
               AND NOT EXISTS (
                   SELECT 1 FROM MutedItemData m
                   WHERE m.ownerId = n.ownerId AND m.type = 'User' AND m.item = n.actionUserId
+              )
+              AND NOT EXISTS (
+                  $MUTED_WORDS AND MutedWord.ownerId = n.ownerId AND EXISTS (
+                      SELECT 1 FROM PostData
+                      WHERE PostData.postId = n.actionPostId AND PostData.authorId != n.ownerId
+                          AND instr(lower(PostData.content), $MUTED_WORD) > 0
+                  )
               )
             ORDER BY n.createdAt DESC, n.notificationId DESC
         """,

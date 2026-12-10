@@ -2,6 +2,8 @@ package net.primal.data.local.queries
 
 import androidx.room3.RoomRawQuery
 import androidx.sqlite.SQLiteStatement
+import net.primal.data.local.dao.mutes.MUTED_WORD
+import net.primal.data.local.dao.mutes.MUTED_WORDS
 import net.primal.domain.wot.WebOfTrustRepository
 
 class ChronologicalFeedWithRepostsQueryBuilder(
@@ -55,6 +57,11 @@ class ChronologicalFeedWithRepostsQueryBuilder(
                 AND Wot.followers >= ${WebOfTrustRepository.FEED_MIN_FOLLOWERS}
             WHERE FeedPostDataCrossRef.feedSpec = ? AND FeedPostDataCrossRef.ownerId = ?
                 AND isAuthorMuted = 0 AND (isThreadMuted = 0 OR ?) AND (isAuthorOutsideWot = 0 OR ?)
+                AND NOT EXISTS (
+                    $MUTED_WORDS AND MutedWord.ownerId = FeedPostDataCrossRef.ownerId
+                        AND PostData.authorId != FeedPostDataCrossRef.ownerId
+                        AND instr(lower(PostData.content), $MUTED_WORD) > 0
+                )
 
             UNION ALL
 
@@ -93,6 +100,11 @@ class ChronologicalFeedWithRepostsQueryBuilder(
                 AND Wot.followers >= ${WebOfTrustRepository.FEED_MIN_FOLLOWERS}
             WHERE FeedPostDataCrossRef.feedSpec = ? AND FeedPostDataCrossRef.ownerId = ?
                 AND isAuthorMuted = 0 AND (isThreadMuted = 0 OR ?) AND (isAuthorOutsideWot = 0 OR ?)
+                AND NOT EXISTS (
+                    $MUTED_WORDS AND MutedWord.ownerId = FeedPostDataCrossRef.ownerId
+                        AND PostData.authorId != FeedPostDataCrossRef.ownerId
+                        AND instr(lower(PostData.content), $MUTED_WORD) > 0
+                )
         """
     }
 

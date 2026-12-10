@@ -7,6 +7,8 @@ import androidx.room3.Query
 import androidx.room3.RewriteQueriesToDropUnusedColumns
 import androidx.room3.Transaction
 import kotlinx.coroutines.flow.Flow
+import net.primal.data.local.dao.mutes.MUTED_WORD
+import net.primal.data.local.dao.mutes.MUTED_WORDS
 import net.primal.data.local.dao.notes.FeedPost
 
 @Dao
@@ -55,6 +57,10 @@ interface ThreadConversationDao {
             LEFT JOIN MutedItemData AS MutedUser ON MutedUser.item = FPD2.authorId AND MutedUser.ownerId = :userId
             LEFT JOIN MutedItemData AS MutedThread ON MutedThread.item = FPD2.postId AND MutedThread.ownerId = :userId 
             WHERE FPD1.postId = :postId AND isAuthorMuted = 0 AND isThreadMuted = 0
+                AND NOT EXISTS (
+                    $MUTED_WORDS AND MutedWord.ownerId = :userId AND FPD2.authorId != :userId
+                        AND instr(lower(FPD2.content), $MUTED_WORD) > 0
+                )
             ORDER BY FPD2.createdAt ASC
         """,
     )
@@ -95,6 +101,10 @@ interface ThreadConversationDao {
             WHERE ArticleCommentCrossRef.articleId = :articleId
                 AND ArticleCommentCrossRef.articleAuthorId = :articleAuthorId
                 AND isAuthorMuted = 0 AND isThreadMuted = 0
+                AND NOT EXISTS (
+                    $MUTED_WORDS AND MutedWord.ownerId = :userId AND PostData.authorId != :userId
+                        AND instr(lower(PostData.content), $MUTED_WORD) > 0
+                )
             ORDER BY PostData.createdAt DESC
         """,
     )

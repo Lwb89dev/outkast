@@ -1,6 +1,8 @@
 package net.primal.data.local.queries
 
 import androidx.room3.RoomRawQuery
+import net.primal.data.local.dao.mutes.MUTED_WORD
+import net.primal.data.local.dao.mutes.MUTED_WORDS
 
 class ExploreFeedQueryBuilder(
     private val feedSpec: String,
@@ -40,6 +42,11 @@ class ExploreFeedQueryBuilder(
             LEFT JOIN MutedItemData AS MutedThread ON MutedThread.item = PostData.postId AND MutedThread.ownerId = ?
             WHERE FeedPostDataCrossRef.feedSpec = ? AND FeedPostDataCrossRef.ownerId = ?
                 AND isAuthorMuted = 0 AND (isThreadMuted = 0 OR ?)
+                AND NOT EXISTS (
+                    $MUTED_WORDS AND MutedWord.ownerId = FeedPostDataCrossRef.ownerId
+                        AND PostData.authorId != FeedPostDataCrossRef.ownerId
+                        AND instr(lower(PostData.content), $MUTED_WORD) > 0
+                )
         """
     }
 
