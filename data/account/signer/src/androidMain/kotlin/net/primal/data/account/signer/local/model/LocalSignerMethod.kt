@@ -13,6 +13,9 @@ sealed class LocalSignerMethod {
     abstract val packageName: String
     abstract val requestedAt: Long
 
+    /** Requests carry text to encrypt and events to sign: printing one must not show them. */
+    final override fun toString(): String = "${this::class.simpleName}(eventId=$eventId, packageName=$packageName)"
+
     data class GetPublicKey(
         override val eventId: String,
         override val packageName: String,

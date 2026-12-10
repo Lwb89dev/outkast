@@ -18,7 +18,9 @@ data class BunkerConnection(
     val relays: List<String>,
     val secret: String?,
     val clientKeyPair: NostrKeyPair,
-)
+) {
+    override fun toString(): String = "BunkerConnection(userPubkeyHex=$userPubkeyHex, bunkerPubkey=$bunkerPubkey)"
+}
 
 /**
  * Performs the NIP-46 handshake a `bunker://` URI promises: connect, then ask who we're actually

@@ -6,4 +6,6 @@ import kotlinx.serialization.Serializable
 data class NostrWalletKeypair(
     val privateKey: String,
     val pubkey: String,
-)
+) {
+    override fun toString(): String = "NostrWalletKeypair(pubkey=$pubkey)"
+}

@@ -11,7 +11,9 @@ data class BunkerUrl(
     val pubkey: String,
     val relays: List<String>,
     val secret: String?,
-)
+) {
+    override fun toString(): String = "BunkerUrl(pubkey=$pubkey, relays=$relays)"
+}
 
 fun String.isBunkerUrl(): Boolean = startsWith(prefix = BUNKER_URL_PREFIX, ignoreCase = true)
 

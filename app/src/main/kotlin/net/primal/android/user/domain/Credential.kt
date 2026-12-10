@@ -18,7 +18,9 @@ data class Credential(
      * the account's own key.
      */
     val remoteSignerClientPrivateKey: String? = null,
-)
+) {
+    override fun toString(): String = "Credential(npub=$npub, type=$type)"
+}
 
 enum class CredentialType {
     InternalSigner,

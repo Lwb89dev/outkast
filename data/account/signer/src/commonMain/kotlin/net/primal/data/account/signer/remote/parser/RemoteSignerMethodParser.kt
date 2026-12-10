@@ -3,7 +3,7 @@ package net.primal.data.account.signer.remote.parser
 import io.github.aakira.napier.Napier
 import net.primal.core.nips.encryption.service.NostrEncryptionService
 import net.primal.core.utils.Result
-import net.primal.core.utils.recover
+import net.primal.core.utils.fold
 import net.primal.core.utils.runCatching
 import net.primal.core.utils.serialization.decodeFromJsonStringOrNull
 import net.primal.data.account.signer.remote.model.NostrUnsignedEventNoPubkey
@@ -23,15 +23,21 @@ class RemoteSignerMethodParser(
         val decryptedContent = event.decryptContent(signerKeyPair = signerKeyPair).getOrNull()
             ?: return Result.failure(RemoteSignerMethodDecryptException(nostrEvent = event))
 
-        return event.parseDecryptedContent(decryptedContent = decryptedContent).recover {
-            Napier.w(throwable = it) { "Method content decryption failed." }
-            val requestId = decryptedContent.decodeFromJsonStringOrNull<RemoteSignerMethodRequest>()?.id
-            throw RemoteSignerMethodParseException(
-                nostrEvent = event,
-                requestId = requestId,
-                cause = it,
-            )
-        }
+        // A failure is returned, never thrown: anyone can send a message to the signer, and one that
+        // cannot be read must not stop it listening to the rest.
+        return event.parseDecryptedContent(decryptedContent = decryptedContent).fold(
+            onSuccess = { Result.success(it) },
+            onFailure = {
+                Napier.w(throwable = it) { "Method content parsing failed." }
+                Result.failure(
+                    RemoteSignerMethodParseException(
+                        nostrEvent = event,
+                        requestId = decryptedContent.decodeFromJsonStringOrNull<RemoteSignerMethodRequest>()?.id,
+                        cause = it,
+                    ),
+                )
+            },
+        )
     }
 
     private fun NostrEvent.decryptContent(signerKeyPair: NostrKeyPair): Result<String> =
@@ -43,12 +49,9 @@ class RemoteSignerMethodParser(
 
     @Suppress("LongMethod")
     private fun NostrEvent.parseDecryptedContent(decryptedContent: String): Result<RemoteSignerMethod> {
+        // The content is private: errors say what went wrong without quoting it.
         val request = decryptedContent.decodeFromJsonStringOrNull<RemoteSignerMethodRequest>()
-            ?: return Result.failure(
-                IllegalArgumentException(
-                    "Failed to parse given content. Raw: $decryptedContent",
-                ),
-            )
+            ?: return Result.failure(IllegalArgumentException("Failed to parse given content."))
 
         return runCatching {
             when (request.method) {
@@ -76,8 +79,7 @@ class RemoteSignerMethodParser(
                         requestedAt = this.createdAt,
                         unsignedEvent = request.params[0].decodeFromJsonStringOrNull<NostrUnsignedEventNoPubkey>()
                             ?: throw IllegalArgumentException(
-                                "Couldn't parse `NostrUnsignedEvent` from received SignEvent request." +
-                                    " Raw: ${request.params[0]}",
+                                "Couldn't parse `NostrUnsignedEvent` from received SignEvent request.",
                             ),
                     )
 

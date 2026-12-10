@@ -18,6 +18,9 @@ sealed class RemoteSignerMethod {
     abstract val clientPubKey: String
     abstract val requestedAt: Long
 
+    /** Requests carry connection secrets and text to encrypt: printing one must not show them. */
+    final override fun toString(): String = "${this::class.simpleName}(id=$id, clientPubKey=$clientPubKey)"
+
     @Serializable
     data class Connect(
         override val id: String,
