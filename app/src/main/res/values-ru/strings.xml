@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec/npub</string>
     <string name="nsec">nsec</string>
     <string name="npub">npub</string>
     <string name="app_info">информация</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">Продолжая принимать наши</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">Клиент Nostr, который говорит напрямую. Ни одна компания не сидит посередине: ваши заметки, сообщения и подписи приходят прямо из реле, которые вы выбираете, ваш ключ никогда не покидает это устройство, и нет учетной записи для регистрации.</string>
-    <string name="login_security_notice">Эмбер рекомендуется для более безопасного управления ключами. Не перекачивайте свой nsec в приложение, которое вы не знаете. Не доверяйте, проверяйте: если вы не понимаете код, проверьте репозиторий перед вводом чувствительных ключей.</string>
     <string name="legal_tos_hint_highlighted_word">Условия обслуживания</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Политика конфиденциальности</string>
     <string name="onboarding_title_create_account">Создать аккаунт</string>
@@ -87,18 +85,14 @@
     <string name="login_title">Войти</string>
     <string name="login_with_amber_button">Войти через Amber</string>
     <string name="login_amber_primary_hint">Янтарь хранит ваш закрытый ключ в специальном подписчике и безопасно одобряет доступ.</string>
-    <string name="login_nsec_unsafe">Войти с помощью nsec – небезопасно</string>
     <string name="login_with_bunker">Соединение с бункером</string>
     <string name="login_bunker_url_hint">Бункер://…</string>
     <string name="login_bunker_button_connect">Соединить</string>
     <string name="login_enter_bunker_url">Вставьте строку соединения бункера, которую дал вам подписчик:</string>
     <string name="login_amber_required">Знаки OUTKAST с Эмбер. Установите Эмбер, чтобы продолжить.</string>
-    <string name="login_description">Введите свой ключ Nostr для входа:</string>
     <string name="login_button_sign_in">Войти</string>
     <string name="login_button_paste_your_key">Вставьте свой ключ</string>
     <string name="login_button_paste_new_key">Вставить новый ключ</string>
-    <string name="login_enter_nsec_key">Введите свой ключ Nostr для входа:</string>
-    <string name="login_invalid_nsec_key">Пожалуйста, введите действительный ключ Nostr \n, начинающийся с «nec»:</string>
     <string name="scan_code_title">Сканировать код</string>
     <string name="scan_code_remote_login_title">Удаленный вход</string>
     <string name="scan_code_manual_entry_title">Введите что угодно</string>
@@ -585,7 +579,6 @@
     <string name="accessibility_long_reads">Длинные чтения</string>
     <string name="settings_account_title">Аккаунт</string>
     <string name="settings_accounts_title">Аккаунты</string>
-    <string name="settings_accounts_description">Управляйте учетными записями, подписанными на этом устройстве — переключайтесь между ними, подписывайтесь или добавляйте другой с nsec, Amber или бункерным соединением.</string>
     <string name="settings_accounts_manage_button">Управление счетами</string>
     <string name="settings_account_copy_public_key">Копировать открытый ключ</string>
     <string name="settings_account_public_key_hint">Любой пользователь Nostr может найти вас через свой открытый ключ. Не стесняйтесь делиться где угодно.</string>

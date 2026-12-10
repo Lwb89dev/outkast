@@ -127,7 +127,7 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 ./gradlew :app:installDebug
 ```
 
-Debug builds do not encrypt stored keys (`NoEncryption`); do not use a debug APK with a valuable real `nsec`.
+Debug builds do not encrypt the database that holds connected-app sessions; do not sign a debug APK into an account you care about.
 
 ### Release builds
 

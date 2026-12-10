@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">nsec</string>
     <string name="npub">npub</string>
     <string name="app_info">情報</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">続行することにより、お客様は当社を受け入れます</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">ダイレクトに中継するノストクライアント。 会社は中央に座っていません:あなたのノート、メッセージはあなたが選ぶリレーからまっすぐ入って来ます、あなたのキーはこの装置を離れません、そしてのために署名する記述がありません。</string>
-    <string name="login_security_notice">アンバーはより安全なキー管理のために推薦されます。 知らないアプリにnsecを使わないでください。 信頼しないでください。認証:コードを理解していない場合は、機密鍵を入力する前に、AIがリポジトリを見直してください。</string>
     <string name="legal_tos_hint_highlighted_word">サービス利用規約</string>
     <string name="legal_privacy_policy_hint_highlighted_word">プライバシーポリシー</string>
     <string name="onboarding_title_create_account">アカウントの作成</string>
@@ -87,18 +85,14 @@
     <string name="login_title">サインイン</string>
     <string name="login_with_amber_button">Amber でログイン</string>
     <string name="login_amber_primary_hint">Amber は、専用のサイダーで秘密鍵をキーに保ち、アクセスを安全に承認します。</string>
-    <string name="login_nsec_unsafe">nsec でログイン – 安全ではありません</string>
     <string name="login_with_bunker">バンカーとの接続</string>
     <string name="login_bunker_url_hint">バンカー://…</string>
     <string name="login_bunker_button_connect">接続</string>
     <string name="login_enter_bunker_url">署名者を通知する二段接続文字列を貼り付けます。</string>
     <string name="login_amber_required">OUTKASTはアンバーと署名します。 Amberをインストールして続行します。</string>
-    <string name="login_description">サインインにNostrキーを入力してください:</string>
     <string name="login_button_sign_in">サインイン</string>
     <string name="login_button_paste_your_key">キーを貼り付ける</string>
     <string name="login_button_paste_new_key">新しいキーを貼り付ける</string>
-    <string name="login_enter_nsec_key">サインインにNostrキーを入力してください:</string>
-    <string name="login_invalid_nsec_key">「nsec」で始まる有効なNostrキー\nを入力してください。</string>
     <string name="scan_code_title">スキャンコード</string>
     <string name="scan_code_remote_login_title">リモートログイン</string>
     <string name="scan_code_manual_entry_title">何でも入力</string>
@@ -585,7 +579,6 @@
     <string name="accessibility_long_reads">長い読書</string>
     <string name="settings_account_title">アカウント</string>
     <string name="settings_accounts_title">アカウント</string>
-    <string name="settings_accounts_description">このデバイスで署名されたアカウントを管理する - それらの間で切り替え、サインアウト、またはnsec、アンバー、または二段の接続で別のアカウントを追加します。</string>
     <string name="settings_accounts_manage_button">アカウントの管理</string>
     <string name="settings_account_copy_public_key">パブリックキーのコピー</string>
     <string name="settings_account_public_key_hint">Nostrの誰もがあなたのパブリックキーを介してあなたを見つけることができます. どこでもシェアできます。</string>

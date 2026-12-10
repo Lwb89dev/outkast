@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">nsec</string>
     <string name="npub">npub</string>
     <string name="app_info">Info</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">Jätkates nõustute meie</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">Nostri klient, kes räägib otseülekannetega. Ükski ettevõte ei istu keskel: teie märkmed, sõnumid ja järgnevad tulevad otse valitud releedest, teie võti ei lahku kunagi sellest seadmest ja pole kontot, millele registreeruda.</string>
-    <string name="login_security_notice">Amber on soovitatav turvalisema võtmehalduse jaoks. Ärge tooge oma nsec-i rakenduseks, mida te ei tea. Ärge usaldage, kontrollige: kui te koodist aru ei saa, laske AI-l hoidla enne tundlike võtmete sisestamist üle vaadata.</string>
     <string name="legal_tos_hint_highlighted_word">Teenusetingimused</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Privaatsuspoliitika</string>
     <string name="onboarding_title_create_account">Konto loomine</string>
@@ -87,18 +85,14 @@
     <string name="login_title">Logi sisse</string>
     <string name="login_with_amber_button">Logi Amberiga sisse</string>
     <string name="login_amber_primary_hint">Amber hoiab teie privaatvõtit spetsiaalses allkirjastajas ja kinnitab juurdepääsu turvaliselt.</string>
-    <string name="login_nsec_unsafe">Logi nsec-iga sisse – ebaturvaline</string>
     <string name="login_with_bunker">Ühenda punkriga</string>
     <string name="login_bunker_url_hint">punker:</string>
     <string name="login_bunker_button_connect">Ühenda</string>
     <string name="login_enter_bunker_url">Aseta punkriühenduse string, mille signaator sulle andis:</string>
     <string name="login_amber_required">OUTKAST sõlmib Amberiga lepingu. Paigaldage Amber jätkama.</string>
-    <string name="login_description">Sisesta oma Nostr võti sisselogimiseks:</string>
     <string name="login_button_sign_in">Logi sisse</string>
     <string name="login_button_paste_your_key">Aseta võti</string>
     <string name="login_button_paste_new_key">Aseta uus võti</string>
-    <string name="login_enter_nsec_key">Sisesta oma Nostr võti sisselogimiseks:</string>
-    <string name="login_invalid_nsec_key">Palun sisesta korrektne Nostr võti \n, mis algab sõnaga "nsec":</string>
     <string name="scan_code_title">Skaneerimiskood</string>
     <string name="scan_code_remote_login_title">Kaugsisselogimine</string>
     <string name="scan_code_manual_entry_title">Sisesta midagi</string>
@@ -585,7 +579,6 @@
     <string name="accessibility_long_reads">Pikk jutt</string>
     <string name="settings_account_title">Konto</string>
     <string name="settings_accounts_title">Kontod</string>
-    <string name="settings_accounts_description">Halda selles seadmes sisse logitud kontosid - lülitage nende vahel, logige välja või lisage teine Nsec, Amber või punkriühendus.</string>
     <string name="settings_accounts_manage_button">Kontode haldamine</string>
     <string name="settings_account_copy_public_key">Kopeeri avalik võti</string>
     <string name="settings_account_public_key_hint">Nostris võib igaüks teid leida teie avaliku võtme kaudu. Võite vabalt jagada kõikjal.</string>

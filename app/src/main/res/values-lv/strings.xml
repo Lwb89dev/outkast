@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">nsec</string>
     <string name="npub">npub</string>
     <string name="app_info">Informācija</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">Turpinot jūs pieņemt mūsu</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">Nostr klients, kas runā, lai stafetes tieši. Neviens uzņēmums sēž vidū: jūsu piezīmes, ziņas un šādi nāk tieši no relejiem jūs izvēlaties, jūsu atslēga nekad atstāj šo ierīci, un nav konta, lai pierakstītos.</string>
-    <string name="login_security_notice">Dzintars ir ieteicams drošākai atslēgu pārvaldībai. Vai nav rawdog jūsu nsec vērā app jūs nezināt. Neuzticieties, pārbaudiet: ja jūs nesaprotat kodu, ir AI pārskatīt repozitoriju pirms ievadot sensitīvas atslēgas.</string>
     <string name="legal_tos_hint_highlighted_word">Pakalpojuma sniegšanas noteikumi</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Privātuma politika</string>
     <string name="onboarding_title_create_account">Izveidot kontu</string>
@@ -87,18 +85,14 @@
     <string name="login_title">Pierakstīties</string>
     <string name="login_with_amber_button">Pieteikties ar Amber</string>
     <string name="login_amber_primary_hint">Dzintars saglabā savu privāto atslēgu īpašā parakstītājā un apstiprina piekļuvi droši.</string>
-    <string name="login_nsec_unsafe">Pieteikties ar nsec – nedroši</string>
     <string name="login_with_bunker">Savienoties ar bunkuru</string>
     <string name="login_bunker_url_hint">bunkurs://…</string>
     <string name="login_bunker_button_connect">Pieslēgties</string>
     <string name="login_enter_bunker_url">Ielīmēt bunkuru savienojumu virkne jūsu parakstītājs deva jums:</string>
     <string name="login_amber_required">OUTKAST paraksta ar Dzintaru. Instalēt Dzintaru, lai turpinātu.</string>
-    <string name="login_description">Ievadiet taustiņu, ko parakstīt:</string>
     <string name="login_button_sign_in">Pierakstīties</string>
     <string name="login_button_paste_your_key">Ielīmēt atslēgu</string>
     <string name="login_button_paste_new_key">Ielīmēt jaunu atslēgu</string>
-    <string name="login_enter_nsec_key">Ievadiet taustiņu, ko parakstīt:</string>
-    <string name="login_invalid_nsec_key">Lūdzu ievadiet derīgu Nostr taustiņu, \n sākot ar “nsec”:</string>
     <string name="scan_code_title">Skenēšanas kods</string>
     <string name="scan_code_remote_login_title">Attālināta pieteikšanās</string>
     <string name="scan_code_manual_entry_title">Ievadīt jebko</string>
@@ -585,7 +579,6 @@
     <string name="accessibility_long_reads">Garie lasījumi</string>
     <string name="settings_account_title">Konts</string>
     <string name="settings_accounts_title">Konti</string>
-    <string name="settings_accounts_description">Pārvaldiet kontus, kas pierakstīti šajā ierīcē — pārslēdziet tos, izrakstiet vai pievienojiet vēl vienu ar nsec, Amber vai bunkura savienojumu.</string>
     <string name="settings_accounts_manage_button">Pārvaldīt kontus</string>
     <string name="settings_account_copy_public_key">Kopēt publisko atslēgu</string>
     <string name="settings_account_public_key_hint">Ikviens par Nostr var atrast jūs, izmantojot savu publisko atslēgu. Jūtieties brīvi dalīties jebkur.</string>

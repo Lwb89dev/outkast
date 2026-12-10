@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">nsec</string>
     <string name="npub">npub</string>
     <string name="app_info">Tiedot</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">Jatkamalla hyväksyt meidän</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">Nostr-asiakas, joka puhuu suoraan. Mikään yritys ei istu keskellä: muistiinpanot, viestit ja seuraavat tulevat suoraan releistä valitset, avain ei koskaan poistu tästä laitteesta, eikä ole tiliä rekisteröityä.</string>
-    <string name="login_security_notice">Amberia suositellaan turvallisempaan avainten hallintaan. Don t raawdog your nsec osaksi sovellus et tiedä. Älä luota, tarkista: jos et ymmärrä koodia, on tekoäly tarkistaa arkiston ennen syöttämistä arkaluonteisia avaimia.</string>
     <string name="legal_tos_hint_highlighted_word">Käyttöehdot</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Yksityisyyden suoja</string>
     <string name="onboarding_title_create_account">Luo tili</string>
@@ -87,18 +85,14 @@
     <string name="login_title">Kirjaudu sisään</string>
     <string name="login_with_amber_button">Kirjaudu Amberilla</string>
     <string name="login_amber_primary_hint">Amber pitää yksityisavaintasi merkissä ja hyväksyy pääsyn turvallisesti.</string>
-    <string name="login_nsec_unsafe">Kirjaudu nsec:llä – vaarallinen</string>
     <string name="login_with_bunker">Yhdistä bunkkeriin</string>
     <string name="login_bunker_url_hint">bunkkeri://…</string>
     <string name="login_bunker_button_connect">Yhdistä</string>
     <string name="login_enter_bunker_url">Liitä bunkkeriyhteyden merkkijono, jonka signer antoi:</string>
     <string name="login_amber_required">OUTKAST allekirjoittaa Amberin kanssa. Asenna Amber jatkamaan.</string>
-    <string name="login_description">Kirjoita Nostr-näppäin kirjautuaksesi sisään:</string>
     <string name="login_button_sign_in">Kirjaudu sisään</string>
     <string name="login_button_paste_your_key">Liitä avaimesi</string>
     <string name="login_button_paste_new_key">Liitä uusi avain</string>
-    <string name="login_enter_nsec_key">Kirjoita Nostr-näppäin kirjautuaksesi sisään:</string>
-    <string name="login_invalid_nsec_key">Syötä kelvollinen Nostr-näppäin, \n alkaen:</string>
     <string name="scan_code_title">Skannaa koodi</string>
     <string name="scan_code_remote_login_title">Etäkirjautuminen</string>
     <string name="scan_code_manual_entry_title">Syötä kaikki</string>
@@ -585,7 +579,6 @@
     <string name="accessibility_long_reads">Pitkät lukemat</string>
     <string name="settings_account_title">Tili</string>
     <string name="settings_accounts_title">Tilit</string>
-    <string name="settings_accounts_description">Hallitse tilejä allekirjoitettu tällä laitteella … vaihda niiden välillä, kirjaudu ulos tai lisää toinen nsec, Amber, tai bunkkeriyhteys.</string>
     <string name="settings_accounts_manage_button">Hallitse tilejä</string>
     <string name="settings_account_copy_public_key">Kopioi julkinen avain</string>
     <string name="settings_account_public_key_hint">Kuka tahansa Nostrissa voi löytää sinut julkisen avaimesi kautta. Voit vapaasti jakaa missä vain.</string>

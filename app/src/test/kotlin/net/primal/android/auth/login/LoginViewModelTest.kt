@@ -2,6 +2,7 @@ package net.primal.android.auth.login
 
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,6 +23,37 @@ class LoginViewModelTest {
 
     @get:Rule
     val coroutinesTestRule = CoroutinesTestRule()
+
+    // Made up for tests.
+    private val nsec = "nsec1p64ty2pgcj6k2c6v7u9dwu7aesle8v9qelnpgx4zrfa37av8f24qyftvle"
+
+    // OUTKAST does not take private keys: Amber or a bunker signs instead.
+    @Test
+    fun aPrivateKeyThatIsPasted_isNotKept() =
+        runTest {
+            val viewModel = buildViewModel(profileRepository = mockk(relaxed = true))
+
+            viewModel.setEvent(UiEvent.UpdateLoginInput(newInput = nsec))
+            advanceUntilIdle()
+
+            viewModel.state.value.loginInput shouldBe ""
+            viewModel.state.value.privateKeyRefused shouldBe true
+            viewModel.state.value.isValidKey shouldBe false
+            viewModel.state.value.credentialType shouldBe null
+        }
+
+    @Test
+    fun noRequest_signsInWithAPrivateKey() =
+        runTest {
+            val loginHandler = mockk<LoginHandler>(relaxed = true)
+            val viewModel = buildViewModel(profileRepository = mockk(relaxed = true), loginHandler = loginHandler)
+            advanceUntilIdle()
+
+            viewModel.setEvent(UiEvent.LoginRequestEvent(nostrKey = nsec, credentialType = CredentialType.PrivateKey))
+            advanceUntilIdle()
+
+            coVerify(exactly = 0) { loginHandler.login(any(), any(), any()) }
+        }
 
     @Test
     fun validNpub_enablesPublicKeyLogin() =
@@ -63,10 +95,12 @@ class LoginViewModelTest {
             viewModel.state.value.fetchingProfileDetails shouldBe false
         }
 
-    private fun buildViewModel(profileRepository: ProfileRepository) =
-        LoginViewModel(
-            dispatcherProvider = coroutinesTestRule.dispatcherProvider,
-            profileRepository = profileRepository,
-            loginHandler = mockk<LoginHandler>(relaxed = true),
-        )
+    private fun buildViewModel(
+        profileRepository: ProfileRepository,
+        loginHandler: LoginHandler = mockk(relaxed = true),
+    ) = LoginViewModel(
+        dispatcherProvider = coroutinesTestRule.dispatcherProvider,
+        profileRepository = profileRepository,
+        loginHandler = loginHandler,
+    )
 }

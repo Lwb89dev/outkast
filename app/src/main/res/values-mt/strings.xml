@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">nsec</string>
     <string name="npub">npub</string>
     <string name="app_info">Info</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">Billi tipproċedi inti taċċetta tagħna</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">Klijent Nostra li taħdidiet li relays direttament. Ebda kumpanija tiltaqa fin-nofs: noti tiegħek, messaġġi u li ġejjin jiġu dritti mill-relays li inti tagħżel, ewlenin tiegħek qatt ma jħalli dan l-apparat, u m\'hemm l-ebda kont li jiffirmaw għall.</string>
-    <string name="login_security_notice">Amber huwa rakkomandat għall-ġestjoni ewlenin aktar sikuri. Dont nejdog nsec tiegħek fis-app inti donniet know. Donjart fiduċja, jivverifika: jekk inti dont jifhmu l-kodiċi, jkollhom AI reviżjoni-repożitorju qabel jidħlu ċwievet sensittivi.</string>
     <string name="legal_tos_hint_highlighted_word">Termini ta\' Servizz</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Politika tal-Privatezza</string>
     <string name="onboarding_title_create_account">Oħloq Kont</string>
@@ -87,18 +85,14 @@
     <string name="login_title">Idħol</string>
     <string name="login_with_amber_button">Idħol b’Amber</string>
     <string name="login_amber_primary_hint">Amber żżomm ċavetta privata tiegħek fil-sinjalatur dedikat u japprova l-aċċess b\'mod sikur.</string>
-    <string name="login_nsec_unsafe">Idħol b’nsec – mhux sigur</string>
     <string name="login_with_bunker">Qabbad maʼ bunker</string>
     <string name="login_bunker_url_hint">Bunker://…</string>
     <string name="login_bunker_button_connect">Qabbad</string>
     <string name="login_enter_bunker_url">Paste-sekwenza konnessjoni bunker sinjaler tiegħek taw inti:</string>
     <string name="login_amber_required">Sinjali OUTKASTa ma Amber. Installa Amber biex tkompli.</string>
-    <string name="login_description">Daħħal iċ-ċavetta Nostr tiegħek biex tiffirma fi:</string>
     <string name="login_button_sign_in">Idħol</string>
     <string name="login_button_paste_your_key">Għaddi ċ - Ċavetta Tiegħek</string>
     <string name="login_button_paste_new_key">Paste New Key</string>
-    <string name="login_enter_nsec_key">Daħħal iċ-ċavetta Nostr tiegħek biex tiffirma fi:</string>
-    <string name="login_invalid_nsec_key">Jekk jogħġbok daħħal ċavetta Nostra valida, \n li tibda b\'nisecborough:</string>
     <string name="scan_code_title">Kodiċi tal-Iskan</string>
     <string name="scan_code_remote_login_title">Login Remote</string>
     <string name="scan_code_manual_entry_title">Daħħal Xejn</string>
@@ -585,7 +579,6 @@
     <string name="accessibility_long_reads">Long reads</string>
     <string name="settings_account_title">Kont</string>
     <string name="settings_accounts_title">Kontijiet</string>
-    <string name="settings_accounts_description">Manage l-kontijiet iffirmati fuq dan l-apparat wattle swiċċ bejniethom, jiffirmaw, jew żid ieħor ma nsec, Amber, jew konnessjoni bunker.</string>
     <string name="settings_accounts_manage_button">Ġestjoni tal-kontijiet</string>
     <string name="settings_account_copy_public_key">Ikkopja ċ-ċavetta pubblika</string>
     <string name="settings_account_public_key_hint">Kulħadd fuq Nostr jistgħu jsibuk permezz taċ-ċavetta pubblika tiegħek. Ħoss liberu li jaqsmu kullimkien.</string>

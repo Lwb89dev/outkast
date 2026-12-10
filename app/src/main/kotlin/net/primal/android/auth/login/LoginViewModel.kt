@@ -26,11 +26,11 @@ import net.primal.android.user.domain.CredentialType
 import net.primal.core.utils.coroutines.DispatcherProvider
 import net.primal.domain.common.exception.NetworkException
 import net.primal.domain.nostr.NostrEvent
-import net.primal.domain.nostr.cryptography.utils.extractKeyPairFromPrivateKeyOrThrow
 import net.primal.domain.nostr.utils.asHexPubkeyOrNull
-import net.primal.domain.nostr.utils.isValidNostrPrivateKey
 import net.primal.domain.nostr.utils.isValidNostrPublicKey
 import net.primal.domain.profile.ProfileRepository
+
+private const val PRIVATE_KEY_PREFIX = "nsec1"
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
@@ -82,7 +82,9 @@ class LoginViewModel @Inject constructor(
         credentialType: CredentialType?,
     ) = viewModelScope.launch {
         val loginType = credentialType
-        if (loginType == null || nostrKey.isBlank()) {
+        // Private keys belong in a signer (Amber or a bunker), not in this screen. Accounts signed in
+        // with one before that was the rule keep working.
+        if (loginType == null || loginType == CredentialType.PrivateKey || nostrKey.isBlank()) {
             setState { copy(loading = false) }
             return@launch
         }
@@ -145,30 +147,34 @@ class LoginViewModel @Inject constructor(
     private var loginInputJob: Job? = null
 
     private fun changeLoginInput(input: String, credentialType: CredentialType? = null) {
-        setState { copy(loginInput = input) }
         loginInputJob?.cancel()
+        if (input.startsWith(PRIVATE_KEY_PREFIX, ignoreCase = true)) {
+            setState {
+                copy(
+                    loginInput = "",
+                    privateKeyRefused = true,
+                    fetchingProfileDetails = false,
+                    profileDetails = null,
+                    isValidKey = false,
+                    credentialType = null,
+                )
+            }
+            return
+        }
+
+        setState { copy(loginInput = input, privateKeyRefused = false) }
         loginInputJob = viewModelScope.launch {
-            when {
-                input.isValidNostrPrivateKey() -> {
-                    setState { copy(isValidKey = true, credentialType = credentialType ?: CredentialType.PrivateKey) }
-                    val (_, npub) = input.extractKeyPairFromPrivateKeyOrThrow()
-                    fetchProfileDetails(npub = npub)
-                }
-
-                input.isValidNostrPublicKey() -> {
-                    setState { copy(isValidKey = true, credentialType = credentialType ?: CredentialType.PublicKey) }
-                    fetchProfileDetails(npub = input)
-                }
-
-                else -> {
-                    setState {
-                        copy(
-                            fetchingProfileDetails = false,
-                            profileDetails = null,
-                            isValidKey = false,
-                            credentialType = null,
-                        )
-                    }
+            if (input.isValidNostrPublicKey()) {
+                setState { copy(isValidKey = true, credentialType = credentialType ?: CredentialType.PublicKey) }
+                fetchProfileDetails(npub = input)
+            } else {
+                setState {
+                    copy(
+                        fetchingProfileDetails = false,
+                        profileDetails = null,
+                        isValidKey = false,
+                        credentialType = null,
+                    )
                 }
             }
         }

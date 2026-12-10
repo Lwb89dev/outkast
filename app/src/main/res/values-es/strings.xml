@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">nsec</string>
     <string name="npub">npub</string>
     <string name="app_info">Info</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">Al proceder acepta nuestro</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">Un cliente Nostr que habla para transmitir directamente. Ninguna empresa se sienta en el medio: tus notas, mensajes y sigues vienen directamente de los relés que elijas, tu llave nunca deja este dispositivo, y no hay cuenta para registrarse.</string>
-    <string name="login_security_notice">Amber es recomendada para una gestión clave más segura. No cruje su nsec en una aplicación que usted no sabe. No confíe, verifique: si usted no entiende el código, tenga una AI revisar el repositorio antes de introducir claves sensibles.</string>
     <string name="legal_tos_hint_highlighted_word">Términos de servicio</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Política de privacidad</string>
     <string name="onboarding_title_create_account">Crear cuenta</string>
@@ -87,18 +85,14 @@
     <string name="login_title">Ingresar</string>
     <string name="login_with_amber_button">Iniciar sesión con Amber</string>
     <string name="login_amber_primary_hint">Amber mantiene su llave privada en un firmante dedicado y aprueba el acceso de forma segura.</string>
-    <string name="login_nsec_unsafe">Iniciar sesión con nsec – inseguro</string>
     <string name="login_with_bunker">Conectar con un búnker</string>
     <string name="login_bunker_url_hint">bunker://…</string>
     <string name="login_bunker_button_connect">Conectar</string>
     <string name="login_enter_bunker_url">Pruebe la cadena de conexión bunker que su firmante le dio:</string>
     <string name="login_amber_required">OUTKAST firma con Amber. Instale a Amber a continuar.</string>
-    <string name="login_description">Introduzca su tecla Nostr para iniciar sesión:</string>
     <string name="login_button_sign_in">Ingresar</string>
     <string name="login_button_paste_your_key">Pegue su llave</string>
     <string name="login_button_paste_new_key">Paste nueva clave</string>
-    <string name="login_enter_nsec_key">Introduzca su tecla Nostr para iniciar sesión:</string>
-    <string name="login_invalid_nsec_key">Por favor, introduzca una clave válida de Nostr, \n a partir de “nsec”:</string>
     <string name="scan_code_title">Código de escaneo</string>
     <string name="scan_code_remote_login_title">Conexión remota</string>
     <string name="scan_code_manual_entry_title">Entra cualquier cosa</string>
@@ -585,7 +579,6 @@
     <string name="accessibility_long_reads">Larga lecturas</string>
     <string name="settings_account_title">Cuenta</string>
     <string name="settings_accounts_title">Cuentas</string>
-    <string name="settings_accounts_description">Gestione las cuentas firmadas en este dispositivo: cambie entre ellas, regístrese o agregue otra con nsec, Amber o una conexión bunker.</string>
     <string name="settings_accounts_manage_button">Cuentas de gestión</string>
     <string name="settings_account_copy_public_key">Copiar la clave pública</string>
     <string name="settings_account_public_key_hint">Cualquiera en Nostr puede encontrarte a través de tu llave pública. Siéntete libre de compartir en cualquier lugar.</string>

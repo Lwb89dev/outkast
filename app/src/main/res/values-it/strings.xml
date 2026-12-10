@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">nsec</string>
     <string name="npub">npub</string>
     <string name="app_info">Info</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">Proseguendo si accetta il nostro</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">Un cliente Nostr che parla di relè direttamente. Nessuna azienda siede al centro: le note, i messaggi e segue vengono direttamente dai relè che si sceglie, la chiave non lascia mai questo dispositivo, e non c\'è nessun account per iscriversi.</string>
-    <string name="login_security_notice">Amber è consigliata per una gestione più sicura delle chiavi. Non rawdog il tuo nsec in un’app che non conosci. Non fidatevi, verificate: se non capite il codice, fate una revisione AI del repository prima di immettere le chiavi sensibili.</string>
     <string name="legal_tos_hint_highlighted_word">Termini di servizio</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Informativa sulla privacy</string>
     <string name="onboarding_title_create_account">Crea account</string>
@@ -87,18 +85,21 @@
     <string name="login_title">Accedi</string>
     <string name="login_with_amber_button">Accedi con Amber</string>
     <string name="login_amber_primary_hint">Amber mantiene la chiave privata in un firmatario dedicato e approva l\'accesso in modo sicuro.</string>
-    <string name="login_nsec_unsafe">Accedi con nsec – non sicuro</string>
     <string name="login_with_bunker">Collegare con un bunker</string>
+    <string name="login_security_notice">OUTKAST non accetta chiavi private. La tua la custodisce Amber (o un bunker), che firma per te: l\'app non la vede mai.</string>
+    <string name="login_read_only">Solo lettura, con un npub</string>
+    <string name="login_enter_npub">Inserisci una chiave pubblica per leggere senza poter pubblicare:</string>
+    <string name="login_invalid_npub">Inserisci una chiave pubblica valida,\nche inizia con “npub”:</string>
+    <string name="login_private_key_not_accepted">Quella è una chiave privata e non è stata salvata. Importala in Amber, poi scegli “Accedi con Amber”.</string>
+    <string name="npub_hint">npub…</string>
+    <string name="settings_accounts_description">Gestisci gli account connessi su questo dispositivo: passa dall\'uno all\'altro, esci, oppure aggiungine uno con Amber, un bunker o un npub in sola lettura.</string>
     <string name="login_bunker_url_hint">bunker://…</string>
     <string name="login_bunker_button_connect">Connetti</string>
     <string name="login_enter_bunker_url">Incolla la stringa di connessione del bunker che il tuo firmatario ti ha dato:</string>
     <string name="login_amber_required">OUTKAST firma con Amber. Installa Amber per continuare.</string>
-    <string name="login_description">Inserisci la chiave Nostr per accedere:</string>
     <string name="login_button_sign_in">Accedi</string>
     <string name="login_button_paste_your_key">Incolla la tua chiave</string>
     <string name="login_button_paste_new_key">Incolla nuova chiave</string>
-    <string name="login_enter_nsec_key">Inserisci la chiave Nostr per accedere:</string>
-    <string name="login_invalid_nsec_key">Si prega di inserire una chiave Nostr valida, \n a partire da “nsec”:</string>
     <string name="scan_code_title">Codice di scansione</string>
     <string name="scan_code_remote_login_title">Accesso remoto</string>
     <string name="scan_code_manual_entry_title">Inserisci tutto</string>
@@ -136,7 +137,7 @@
     <string name="scan_code_remote_login_camera_subtitle">Usa il tuo account OUTKAST per accedere a qualsiasi app Nostr \n che supporta il login remoto.</string>
     <string name="scan_code_remote_login_manual_entry_subtitle">Usa il tuo account OUTKAST per accedere a qualsiasi app Nostr che supporta l\'accesso remoto. Incollare la stringa di connessione qui sotto:</string>
     <string name="logout_title">Esci</string>
-    <string name="logout_description">L\'accesso al tuo account tramite questa app andrà perso per sempre. Vuoi davvero uscire?</string>
+    <string name="logout_description">Se non hai salvato la tua chiave privata, andrà persa per sempre. Per rientrare dovrai importarla in Amber o in un bunker. Vuoi davvero uscire?</string>
     <string name="logout_cancel_button">Annulla</string>
     <string name="logout_button">Esci</string>
     <string name="primary_destination_feed_label">Home</string>
@@ -606,7 +607,6 @@
     <string name="accessibility_long_reads">Letture lunghe</string>
     <string name="settings_account_title">Account</string>
     <string name="settings_accounts_title">Account</string>
-    <string name="settings_accounts_description">Gestisci gli account collegati su questo dispositivo — passa dall\'uno all\'altro, disconnettine uno o aggiungine un altro con nsec, Amber o una connessione bunker.</string>
     <string name="settings_accounts_manage_button">Gestione degli account</string>
     <string name="settings_account_copy_public_key">Copia chiave pubblica</string>
     <string name="settings_account_public_key_hint">Chiunque su Nostr può trovarti attraverso la tua chiave pubblica. Sentitevi liberi di condividere ovunque.</string>

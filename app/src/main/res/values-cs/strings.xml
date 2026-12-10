@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">nsec</string>
     <string name="npub">npub</string>
     <string name="app_info">Informace</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">Tím, že postupujete, přijímáte naše</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">Klient Nostr, který mluví přímo s relé. Žádná společnost sedí ve středu: vaše poznámky, zprávy a následující přicházejí přímo z relé, které si zvolíte, váš klíč nikdy opustí toto zařízení, a není žádný účet k přihlášení.</string>
-    <string name="login_security_notice">Amber se doporučuje pro bezpečnější správu klíčů. Necpi se do aplikace, kterou neznáš. Nevěřte, ověřte: pokud nerozumíte kódu, mají AI zkontrolovat úložiště před vložením citlivé klávesy.</string>
     <string name="legal_tos_hint_highlighted_word">Podmínky služby</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Ochrana osobních údajů</string>
     <string name="onboarding_title_create_account">Vytvořit účet</string>
@@ -87,18 +85,14 @@
     <string name="login_title">Přihlásit se</string>
     <string name="login_with_amber_button">Přihlásit se přes Amber</string>
     <string name="login_amber_primary_hint">Amber uchovává váš soukromý klíč v vyhrazeném signer a schvaluje přístup bezpečně.</string>
-    <string name="login_nsec_unsafe">Přihlásit se pomocí nsec – nebezpečné</string>
     <string name="login_with_bunker">Spojte se s bunkrem</string>
     <string name="login_bunker_url_hint">bunkr: / /…</string>
     <string name="login_bunker_button_connect">Připojit</string>
     <string name="login_enter_bunker_url">Vložte spojovací řetězec bunkru, který vám dal váš znalec:</string>
     <string name="login_amber_required">OUTKAST s Amber. Nainstaluj Amber, aby pokračovala.</string>
-    <string name="login_description">Zadejte klávesu Nostr pro přihlášení:</string>
     <string name="login_button_sign_in">Přihlásit se</string>
     <string name="login_button_paste_your_key">Vložit klíč</string>
     <string name="login_button_paste_new_key">Vložit nový klíč</string>
-    <string name="login_enter_nsec_key">Zadejte klávesu Nostr pro přihlášení:</string>
-    <string name="login_invalid_nsec_key">Zadejte prosím platný klíč Nostr, \n počínaje "nsec":</string>
     <string name="scan_code_title">Kód skenování</string>
     <string name="scan_code_remote_login_title">Vzdálené přihlášení</string>
     <string name="scan_code_manual_entry_title">Zadejte cokoliv</string>
@@ -585,7 +579,6 @@
     <string name="accessibility_long_reads">Dlouhé čtení</string>
     <string name="settings_account_title">Účet</string>
     <string name="settings_accounts_title">Účty</string>
-    <string name="settings_accounts_description">Správa účtů podepsaných na tomto zařízení - přepnout mezi ně, podepsat, nebo přidat další s nsec, Amber, nebo bunkr připojení.</string>
     <string name="settings_accounts_manage_button">Správa účtů</string>
     <string name="settings_account_copy_public_key">Kopírovat veřejný klíč</string>
     <string name="settings_account_public_key_hint">Každý na Nostru vás najde pomocí veřejného klíče. Klidně se podělte kdekoliv.</string>

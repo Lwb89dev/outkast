@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">NSEC</string>
     <string name="npub">npub</string>
     <string name="app_info">Πληροφορίες</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">Προχωρώντας, δέχεστε το δικό μας</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">Ένας πελάτης της Νοστρ που μιλάει απευθείας σε αναμεταδότες. Καμία εταιρεία δεν κάθεται στη μέση: οι σημειώσεις σας, τα μηνύματά σας και ακολουθεί έρχονται κατευθείαν από τα ρελέ που επιλέγετε, το κλειδί σας δεν αφήνει ποτέ αυτή τη συσκευή, και δεν υπάρχει λογαριασμός για να εγγραφείτε.</string>
-    <string name="login_security_notice">Η Άμπερ συνιστάται για ασφαλέστερη διαχείριση κλειδιών. Μην rawdog σας nsec σε μια εφαρμογή που δεν ξέρετε. Μην εμπιστεύεστε, επαληθεύστε: αν δεν καταλαβαίνετε τον κώδικα, έχετε μια AI αναθεώρηση του αποθετηρίου πριν από την εισαγωγή ευαίσθητα κλειδιά.</string>
     <string name="legal_tos_hint_highlighted_word">Όροι υπηρεσίας</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Πολιτική απορρήτου</string>
     <string name="onboarding_title_create_account">Δημιουργία λογαριασμού</string>
@@ -87,18 +85,14 @@
     <string name="login_title">Σύνδεση</string>
     <string name="login_with_amber_button">Σύνδεση με Amber</string>
     <string name="login_amber_primary_hint">Η Άμπερ κρατάει το προσωπικό σου κλειδί σε έναν ειδικό υπογράφοντα και εγκρίνει την πρόσβαση με ασφάλεια.</string>
-    <string name="login_nsec_unsafe">Σύνδεση με nsec – μη ασφαλές</string>
     <string name="login_with_bunker">Σύνδεση με καταφύγιο</string>
     <string name="login_bunker_url_hint">Καταφύγιο:</string>
     <string name="login_bunker_button_connect">Σύνδεση</string>
     <string name="login_enter_bunker_url">Επικόλληση της συμβολοσειράς σύνδεσης καταφύγιο σας υπογράφει:</string>
     <string name="login_amber_required">Οι πινακίδες OUTKAST με την Amber. Εγκαταστήστε την Άμπερ να συνεχίσει.</string>
-    <string name="login_description">Εισάγετε το πλήκτρο Nostr για να συνδεθείτε:</string>
     <string name="login_button_sign_in">Σύνδεση</string>
     <string name="login_button_paste_your_key">Επικόλληση του Κλειδιού σας</string>
     <string name="login_button_paste_new_key">Επικόλληση νέου κλειδιού</string>
-    <string name="login_enter_nsec_key">Εισάγετε το πλήκτρο Nostr για να συνδεθείτε:</string>
-    <string name="login_invalid_nsec_key">Παρακαλώ εισάγετε ένα έγκυρο πλήκτρο Nostr, \n ξεκινώντας με “nsec”:</string>
     <string name="scan_code_title">Κωδικός σάρωσης</string>
     <string name="scan_code_remote_login_title">Απομακρυσμένη σύνδεση</string>
     <string name="scan_code_manual_entry_title">Εισάγετε οτιδήποτε</string>
@@ -585,7 +579,6 @@
     <string name="accessibility_long_reads">Μεγάλης διάρκειας αναγνώσματα</string>
     <string name="settings_account_title">Λογαριασμός</string>
     <string name="settings_accounts_title">Λογαριασμοί</string>
-    <string name="settings_accounts_description">Διαχείριση των λογαριασμών που είναι συνδεδεμένοι σε αυτή τη συσκευή — διακόπτη μεταξύ τους, υπογραφή, ή να προσθέσετε ένα άλλο με nsec, Amber, ή μια σύνδεση καταφύγιο.</string>
     <string name="settings_accounts_manage_button">Διαχείριση λογαριασμών</string>
     <string name="settings_account_copy_public_key">Αντιγραφή δημόσιου κλειδιού</string>
     <string name="settings_account_public_key_hint">Οποιοσδήποτε στη Νοστρ μπορεί να σε βρει μέσω του δημόσιου κλειδιού σου. Μπορείς να μοιραστείς οπουδήποτε.</string>

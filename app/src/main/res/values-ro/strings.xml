@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">nsec</string>
     <string name="npub">npub</string>
     <string name="app_info">Informații</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">Continuând, acceptaţi-ne</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">Un client Nostr care vorbeşte direct cu releele. Nici o companie nu stă în mijloc: notele, mesajele și următoarele vin direct din releele pe care le alegi, cheia ta nu părăsește niciodată acest dispozitiv și nu există niciun cont pentru care să te înscrii.</string>
-    <string name="login_security_notice">Amber este recomandat pentru managementul mai sigur al cheilor. Nu roughdog dvs. nsec într-o aplicație pe care nu o cunosc. Nu aveți încredere, verificați: dacă nu înțelegeți codul, aveți o revizuire AI depozit înainte de a introduce chei sensibile.</string>
     <string name="legal_tos_hint_highlighted_word">Termeni de serviciu</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Politica de confidențialitate</string>
     <string name="onboarding_title_create_account">Creează cont</string>
@@ -87,18 +85,14 @@
     <string name="login_title">Conectare</string>
     <string name="login_with_amber_button">Conectare cu Amber</string>
     <string name="login_amber_primary_hint">Amber îţi păstrează cheia privată într-un autograf dedicat şi aprobă accesul în siguranţă.</string>
-    <string name="login_nsec_unsafe">Conectare cu nsec – nesigur</string>
     <string name="login_with_bunker">Conectarea cu un buncăr</string>
     <string name="login_bunker_url_hint">buncăr/…</string>
     <string name="login_bunker_button_connect">Conectează</string>
     <string name="login_enter_bunker_url">Lipi conexiunea buncăr șir signer-ul ți-a dat:</string>
     <string name="login_amber_required">Semne OUTKAST cu Amber. Instalați Amber pentru a continua.</string>
-    <string name="login_description">Introduceți tasta Nostr pentru a vă conecta la:</string>
     <string name="login_button_sign_in">Conectare</string>
     <string name="login_button_paste_your_key">Lipeşte - ţi cheia</string>
     <string name="login_button_paste_new_key">Lipește cheia nouă</string>
-    <string name="login_enter_nsec_key">Introduceți tasta Nostr pentru a vă conecta la:</string>
-    <string name="login_invalid_nsec_key">Introduceți o cheie Nostr valabilă, \n începând cu </string>
     <string name="scan_code_title">Scanează codul</string>
     <string name="scan_code_remote_login_title">Autentificare la distanță</string>
     <string name="scan_code_manual_entry_title">Introduceți orice</string>
@@ -585,7 +579,6 @@
     <string name="accessibility_long_reads">Lungă lectură</string>
     <string name="settings_account_title">Cont</string>
     <string name="settings_accounts_title">Conturi</string>
-    <string name="settings_accounts_description">Gestionați conturile semnate pe acest dispozitiv </string>
     <string name="settings_accounts_manage_button">Gestionarea conturilor</string>
     <string name="settings_account_copy_public_key">Copiază cheia publică</string>
     <string name="settings_account_public_key_hint">Oricine pe Nostr vă poate găsi prin intermediul cheii publice. Simțiți-vă liber să împărtășiți oriunde.</string>

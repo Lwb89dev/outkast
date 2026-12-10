@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">nsec</string>
     <string name="npub">npub</string>
     <string name="app_info">Informations</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">En continuant, vous acceptez notre</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">Un client Nost qui parle pour relayer directement. Aucune entreprise ne se trouve au milieu : vos notes, messages et suivants viennent directement des relais que vous choisissez, votre clé ne quitte jamais cet appareil, et il n\'y a pas de compte pour s\'inscrire.</string>
-    <string name="login_security_notice">Amber est recommandé pour une gestion des clés plus sûre. Don=t rawdog votre nsec dans une application que vous ne connaissez pas. Ne faites pas confiance, vérifiez : si vous ne comprenez pas le code, faites passer un examen AI du dépôt avant de saisir les clés sensibles.</string>
     <string name="legal_tos_hint_highlighted_word">Conditions d\'utilisation</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Politique de confidentialité</string>
     <string name="onboarding_title_create_account">Créer un compte</string>
@@ -87,18 +85,14 @@
     <string name="login_title">Connectez-vous</string>
     <string name="login_with_amber_button">Se connecter avec Amber</string>
     <string name="login_amber_primary_hint">Amber conserve votre clé privée dans un signataire dédié et approuve l\'accès en toute sécurité.</string>
-    <string name="login_nsec_unsafe">Se connecter avec nsec – dangereux</string>
     <string name="login_with_bunker">Connexion avec un bunker</string>
     <string name="login_bunker_url_hint">Bunker://…</string>
     <string name="login_bunker_button_connect">Connexion</string>
     <string name="login_enter_bunker_url">Coller la chaîne de connexion de bunker que votre signataire vous a donnée :</string>
     <string name="login_amber_required">LibreNosr signe avec Amber. Installez Amber pour continuer.</string>
-    <string name="login_description">Saisissez votre touche Nost pour vous connecter :</string>
     <string name="login_button_sign_in">Connectez-vous</string>
     <string name="login_button_paste_your_key">Collez votre clé</string>
     <string name="login_button_paste_new_key">Coller une nouvelle clé</string>
-    <string name="login_enter_nsec_key">Saisissez votre touche Nost pour vous connecter :</string>
-    <string name="login_invalid_nsec_key">Veuillez saisir une touche Nost valide, \n en commençant par :</string>
     <string name="scan_code_title">Code d\'analyse</string>
     <string name="scan_code_remote_login_title">Connexion à distance</string>
     <string name="scan_code_manual_entry_title">Saisissez n\'importe quoi</string>
@@ -585,7 +579,6 @@
     <string name="accessibility_long_reads">Longue lecture</string>
     <string name="settings_account_title">Compte</string>
     <string name="settings_accounts_title">Comptes</string>
-    <string name="settings_accounts_description">Gérer les comptes connectés sur cet appareil — basculer entre eux, signer, ou ajouter un autre avec nsec, Amber, ou une connexion de bunker.</string>
     <string name="settings_accounts_manage_button">Gérer les comptes</string>
     <string name="settings_account_copy_public_key">Copier la clé publique</string>
     <string name="settings_account_public_key_hint">N\'importe qui sur Nosr peut vous trouver via votre clé publique. N\'hésitez pas à partager.</string>

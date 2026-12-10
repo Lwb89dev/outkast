@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">nsek</string>
     <string name="npub">npub</string>
     <string name="app_info">Podatki</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">S tem, ko nadaljujete, sprejmete naše</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">Odjemalec Nostr, ki govori neposredno z releji. Nobeno podjetje ne sedi v sredini: vaši zapiski, sporočila in sledi prihajajo naravnost iz relejev, ki jih izberete, vaš ključ nikoli ne zapusti te naprave, in ni računa za prijavo.</string>
-    <string name="login_security_notice">Amber je priporočljivo za varnejše upravljanje ključev. Ne naprezajte se v aplikacijo, ki je ne poznate. Ne zaupajte, preverite: če ne razumete kode, imajo AI pregled skladišča pred vnosom občutljivih ključev.</string>
     <string name="legal_tos_hint_highlighted_word">Pogoji vročitve</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Pravilnik o zasebnosti</string>
     <string name="onboarding_title_create_account">Ustvari račun</string>
@@ -87,18 +85,14 @@
     <string name="login_title">Prijavite se</string>
     <string name="login_with_amber_button">Prijava z Amber</string>
     <string name="login_amber_primary_hint">Amber hrani vaš zasebni ključ v posebnem podpisniku in odobri dostop varno.</string>
-    <string name="login_nsec_unsafe">Prijava z nsec – nevarno</string>
     <string name="login_with_bunker">Povezava z bunkerjem</string>
     <string name="login_bunker_url_hint">Bunker://…</string>
     <string name="login_bunker_button_connect">Povezava</string>
     <string name="login_enter_bunker_url">Prilepite niz povezave z bunkerjem, ki vam ga je dal podpisnik:</string>
     <string name="login_amber_required">OUTKAST znaki z Amber. Namestite Amber za nadaljevanje.</string>
-    <string name="login_description">Vnesite ključ Nostr za prijavo:</string>
     <string name="login_button_sign_in">Prijavite se</string>
     <string name="login_button_paste_your_key">Prilepi si ključ</string>
     <string name="login_button_paste_new_key">Prilepi nov ključ</string>
-    <string name="login_enter_nsec_key">Vnesite ključ Nostr za prijavo:</string>
-    <string name="login_invalid_nsec_key">Prosimo, vnesite veljavno tipko Nostr, \n začenši z “nsec”:</string>
     <string name="scan_code_title">Skeniraj kodo</string>
     <string name="scan_code_remote_login_title">Oddaljena prijava</string>
     <string name="scan_code_manual_entry_title">Vnesite karkoli</string>
@@ -585,7 +579,6 @@
     <string name="accessibility_long_reads">Dolgo branje</string>
     <string name="settings_account_title">Račun</string>
     <string name="settings_accounts_title">Računi</string>
-    <string name="settings_accounts_description">Upravljajte račune, ki so vpisani na tej napravi – preklopite med njimi, se odjavite ali dodajte še enega z nsek, Amber ali povezavo z bunkerjem.</string>
     <string name="settings_accounts_manage_button">Upravljajte račune</string>
     <string name="settings_account_copy_public_key">Kopiraj javni ključ</string>
     <string name="settings_account_public_key_hint">Vsakdo na Nostr vas lahko najde preko javnega ključa. Lahko delite kjerkoli.</string>

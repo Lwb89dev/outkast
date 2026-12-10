@@ -3,7 +3,6 @@
     <string name="outkast_orbit_title">Move differently</string>
     <string name="outkast_orbit_hint">Swipe sideways to move between worlds. Pull this portal upward whenever you want the full map.</string>
 
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">nsec</string>
     <string name="npub">npub</string>
 
@@ -77,7 +76,6 @@
     <string name="onboarding_welcome_feature_tor">Private routes when you need them</string>
     <string name="onboarding_welcome_feature_local">Open network, no central feed algorithm</string>
     <string name="onboarding_step_progress">Step %1$d of %2$d</string>
-    <string name="login_security_notice">Your private key controls your identity. A dedicated signer such as Amber keeps it outside OUTKAST and is the safer choice. Never paste an nsec you have not backed up.</string>
 
     <string name="legal_tos_hint_highlighted_word">Terms of Service</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Privacy Policy</string>
@@ -119,18 +117,21 @@
     <string name="login_title">Sign In</string>
     <string name="login_with_amber_button">Login with Amber</string>
     <string name="login_amber_primary_hint">Amber keeps your private key in a dedicated signer and approves access securely.</string>
-    <string name="login_nsec_unsafe">Login with nsec – unsafe</string>
     <string name="login_with_bunker">Connect with a bunker</string>
+    <string name="login_security_notice">OUTKAST does not take private keys. Amber or a bunker keeps yours and signs for you, so this app never sees it.</string>
+    <string name="login_read_only">Just read, with an npub</string>
+    <string name="login_enter_npub">Enter a public key to read without being able to post:</string>
+    <string name="login_invalid_npub">Please enter a valid public key,\nstarting with “npub”:</string>
+    <string name="login_private_key_not_accepted">That is a private key, and it was not saved. Import it into Amber, then choose “Login with Amber”.</string>
+    <string name="npub_hint">npub…</string>
+    <string name="settings_accounts_description">Manage the accounts signed in on this device — switch between them, sign out, or add another with Amber, a bunker connection, or an npub to read.</string>
     <string name="login_bunker_url_hint">bunker://…</string>
     <string name="login_bunker_button_connect">Connect</string>
     <string name="login_enter_bunker_url">Paste the bunker connection string your signer gave you:</string>
     <string name="login_amber_required">OUTKAST signs with Amber. Install Amber to continue.</string>
-    <string name="login_description">Enter your Nostr key to sign in:</string>
     <string name="login_button_sign_in">Sign In</string>
     <string name="login_button_paste_your_key">Paste Your Key</string>
     <string name="login_button_paste_new_key">Paste New Key</string>
-    <string name="login_enter_nsec_key">Enter your Nostr key to sign in:</string>
-    <string name="login_invalid_nsec_key">Please enter a valid Nostr key,\nstarting with “nsec”:</string>
 
     <string name="scan_code_title">Scan Code</string>
     <string name="scan_code_remote_login_title">Remote Login</string>
@@ -171,7 +172,7 @@
     <string name="scan_code_remote_login_manual_entry_subtitle">Use your OUTKAST account to login to any Nostr app that supports remote sign in. Paste the connection string below:</string>
 
     <string name="logout_title">Sign out</string>
-    <string name="logout_description">If you didn\'t save your private key, it will be irretrievably lost. Do you really want to sign out?</string>
+    <string name="logout_description">If you didn\'t save your private key, it will be irretrievably lost. To sign in again you will need to import it into Amber or a bunker. Do you really want to sign out?</string>
     <string name="logout_cancel_button">Cancel</string>
     <string name="logout_button">Sign out</string>
 
@@ -693,7 +694,6 @@
 
     <string name="settings_account_title">Account</string>
     <string name="settings_accounts_title">Accounts</string>
-    <string name="settings_accounts_description">Manage the accounts signed in on this device — switch between them, sign out, or add another with nsec, Amber, or a bunker connection.</string>
     <string name="settings_accounts_manage_button">Manage accounts</string>
     <string name="settings_account_copy_public_key">Copy public key</string>
     <string name="settings_account_public_key_hint">Anyone on Nostr can find you via your public key. Feel free to share anywhere.</string>

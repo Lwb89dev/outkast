@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -43,8 +44,6 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -188,7 +187,7 @@ fun LoginScreen(
     }
 }
 
-private enum class LoginEntryMode { Amber, Nsec, Bunker }
+private enum class LoginEntryMode { Amber, ReadOnly, Bunker }
 
 @Composable
 fun LoginContent(
@@ -225,7 +224,7 @@ fun LoginContent(
             verticalArrangement = Arrangement.Center,
         ) {
             when (loginEntryMode) {
-                LoginEntryMode.Nsec -> LoginInputFieldContent(
+                LoginEntryMode.ReadOnly -> LoginInputFieldContent(
                     state = state,
                     uiMode = uiMode,
                     keyboardVisible = keyboardVisible,
@@ -241,13 +240,13 @@ fun LoginContent(
                 LoginEntryMode.Amber -> AmberPrimaryContent(
                     loading = state.loading,
                     onLoginWithAmberClick = onLoginWithAmberClick,
-                    onNsecModeClick = { loginEntryMode = LoginEntryMode.Nsec },
+                    onReadOnlyModeClick = { loginEntryMode = LoginEntryMode.ReadOnly },
                     onBunkerModeClick = { loginEntryMode = LoginEntryMode.Bunker },
                 )
             }
         }
 
-        if (loginEntryMode == LoginEntryMode.Nsec) {
+        if (loginEntryMode == LoginEntryMode.ReadOnly) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -284,7 +283,7 @@ fun LoginContent(
 private fun AmberPrimaryContent(
     loading: Boolean,
     onLoginWithAmberClick: () -> Unit,
-    onNsecModeClick: () -> Unit,
+    onReadOnlyModeClick: () -> Unit,
     onBunkerModeClick: () -> Unit,
 ) {
     Text(
@@ -312,11 +311,11 @@ private fun AmberPrimaryContent(
         color = PrimalDarkTextColor.copy(alpha = 0.78f),
         textAlign = TextAlign.Center,
     )
-    TextButton(enabled = !loading, onClick = onNsecModeClick) {
-        Text(text = stringResource(id = R.string.login_nsec_unsafe))
-    }
     TextButton(enabled = !loading, onClick = onBunkerModeClick) {
         Text(text = stringResource(id = R.string.login_with_bunker))
+    }
+    TextButton(enabled = !loading, onClick = onReadOnlyModeClick) {
+        Text(text = stringResource(id = R.string.login_read_only))
     }
 }
 
@@ -417,8 +416,10 @@ private fun LoginInputFieldContent(
                     EnterYourKeyNotice(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(72.dp),
+                            .heightIn(min = 72.dp),
                         loginInput = state.loginInput,
+                        isValidKey = state.isValidKey,
+                        privateKeyRefused = state.privateKeyRefused,
                     )
                 }
             }
@@ -456,30 +457,22 @@ private fun LoginInputField(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (!keyboardVisible) Modifier.height(56.dp) else Modifier),
-            value = if (keyboardVisible) loginInput else "",
+            value = loginInput,
             onValueChange = { input -> onLoginInputChanged(input.trim()) },
             placeholder = {
                 Text(
                     modifier = Modifier.fillMaxWidth(),
-                    text = when {
-                        loginInput.isEmpty() -> stringResource(id = R.string.nsec_or_npub)
-                        else -> "••••••••••••••••••••••••••••••••••••••"
-                    },
+                    text = stringResource(id = R.string.npub_hint),
                     textAlign = TextAlign.Center,
-                    style = AppTheme.typography.bodyLarge.copy(
-                        fontSize = if (loginInput.isEmpty()) 16.sp else 28.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    ),
-                    color = if (loginInput.isEmpty()) {
-                        AppTheme.extraColorScheme.onSurfaceVariantAlt4
-                    } else {
-                        Color.Black
-                    },
+                    style = AppTheme.typography.bodyLarge,
+                    color = AppTheme.extraColorScheme.onSurfaceVariantAlt4,
                 )
             },
+            singleLine = true,
             isError = loginInput.isNotEmpty() && !isValidKey,
             keyboardOptions = KeyboardOptions(
                 imeAction = if (isValidKey) ImeAction.Go else ImeAction.Default,
+                // No suggestions or learning: what gets typed here may be a key by mistake.
                 keyboardType = KeyboardType.Password,
             ),
             keyboardActions = KeyboardActions(
@@ -490,13 +483,7 @@ private fun LoginInputField(
                     }
                 },
             ),
-            visualTransformation = PasswordVisualTransformation(),
-            textStyle = AppTheme.typography.titleLarge.copy(
-                fontSize = if (keyboardVisible) 16.sp else 28.sp,
-                lineHeight = if (keyboardVisible) 16.sp else 28.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.Black,
-            ),
+            textStyle = AppTheme.typography.titleLarge.copy(fontSize = 16.sp, color = Color.Black),
             colors = loginTextFieldColors(keyboardVisible, loginInput),
             shape = shape,
         )
@@ -527,7 +514,12 @@ private fun loginTextFieldColors(keyboardVisible: Boolean, loginInput: String) =
     )
 
 @Composable
-private fun EnterYourKeyNotice(modifier: Modifier = Modifier, loginInput: String) {
+private fun EnterYourKeyNotice(
+    modifier: Modifier = Modifier,
+    loginInput: String,
+    isValidKey: Boolean,
+    privateKeyRefused: Boolean,
+) {
     Box(
         modifier = modifier,
         contentAlignment = Alignment.BottomCenter,
@@ -537,8 +529,9 @@ private fun EnterYourKeyNotice(modifier: Modifier = Modifier, loginInput: String
                 .padding(vertical = 16.dp, horizontal = 32.dp)
                 .fillMaxWidth(),
             text = when {
-                loginInput.isEmpty() -> stringResource(id = R.string.login_enter_nsec_key)
-                else -> stringResource(id = R.string.login_invalid_nsec_key)
+                privateKeyRefused -> stringResource(id = R.string.login_private_key_not_accepted)
+                loginInput.isEmpty() || isValidKey -> stringResource(id = R.string.login_enter_npub)
+                else -> stringResource(id = R.string.login_invalid_npub)
             },
             textAlign = TextAlign.Center,
             style = AppTheme.typography.bodyMedium,

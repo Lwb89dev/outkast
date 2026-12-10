@@ -12,6 +12,8 @@ interface LoginContract {
         val profileDetails: ProfileDetailsUi? = null,
         val fetchingProfileDetails: Boolean = false,
         val isValidKey: Boolean = false,
+        /** A private key was typed or pasted: it is not kept, and the screen says why. */
+        val privateKeyRefused: Boolean = false,
         val credentialType: CredentialType? = null,
         val error: LoginError? = null,
         val isExternalSignerInstalled: Boolean = false,

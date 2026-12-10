@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">nsec</string>
     <string name="npub">npub</string>
     <string name="app_info">Informacja</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">Poprzez postępowanie akceptujesz nasze</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">Klient Nostr, który mówi do przekaźników bezpośrednio. Żadna firma nie siedzi w środku: Twoje notatki, wiadomości i następujące pochodzą prosto z wybranych przekaźników, Twój klucz nigdy nie opuszcza tego urządzenia, i nie ma konta do rejestracji.</string>
-    <string name="login_security_notice">Amber jest zalecana do bezpieczniejszego zarządzania kluczami. Nie wpychaj swojego Nsec w aplikację, której nie znasz. Nie ufaj, weryfikuj: jeśli nie rozumiesz kodu, przed wprowadzeniem wrażliwych klawiszy należy dokonać przeglądu AI repozytorium.</string>
     <string name="legal_tos_hint_highlighted_word">Warunki świadczenia usług</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Polityka prywatności</string>
     <string name="onboarding_title_create_account">Utwórz konto</string>
@@ -87,18 +85,14 @@
     <string name="login_title">Zaloguj się</string>
     <string name="login_with_amber_button">Zaloguj przez Amber</string>
     <string name="login_amber_primary_hint">Amber trzyma twój prywatny klucz w dedykowanym sygnale i pozwala na bezpieczny dostęp.</string>
-    <string name="login_nsec_unsafe">Zaloguj przez nsec – niebezpieczne</string>
     <string name="login_with_bunker">Połącz z bunkrem</string>
     <string name="login_bunker_url_hint">bunkier: / /…</string>
     <string name="login_bunker_button_connect">Połącz</string>
     <string name="login_enter_bunker_url">Wklej łańcuch łączący bunkier, który dał ci twój signer:</string>
     <string name="login_amber_required">OUTKAST z Amber. Zainstaluj Amber.</string>
-    <string name="login_description">Wpisz swój klucz Nostr, aby się zalogować:</string>
     <string name="login_button_sign_in">Zaloguj się</string>
     <string name="login_button_paste_your_key">Wklej swój klucz</string>
     <string name="login_button_paste_new_key">Wklej nowy klucz</string>
-    <string name="login_enter_nsec_key">Wpisz swój klucz Nostr, aby się zalogować:</string>
-    <string name="login_invalid_nsec_key">Proszę wprowadzić poprawny klucz Nostr, \n zaczynając od "nsec":</string>
     <string name="scan_code_title">Kod skanowania</string>
     <string name="scan_code_remote_login_title">Zdalne logowanie</string>
     <string name="scan_code_manual_entry_title">Wprowadź cokolwiek</string>
@@ -585,7 +579,6 @@
     <string name="accessibility_long_reads">Długie czytanie</string>
     <string name="settings_account_title">Konto</string>
     <string name="settings_accounts_title">Konta</string>
-    <string name="settings_accounts_description">Zarządzaj kontami podpisanymi na tym urządzeniu - przełącz się między nimi, wypisz się lub dodaj inne z nsec, Amber, lub połączenia bunkra.</string>
     <string name="settings_accounts_manage_button">Zarządzanie rachunkami</string>
     <string name="settings_account_copy_public_key">Kopiuj klucz publiczny</string>
     <string name="settings_account_public_key_hint">Każdy na Nostr może cię znaleźć za pomocą klucza publicznego. Możesz dzielić się gdziekolwiek.</string>

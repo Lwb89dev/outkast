@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">OUTKAST</string>
-    <string name="nsec_or_npub">nsec / npub</string>
     <string name="nsec">nsec</string>
     <string name="npub">npub</string>
     <string name="app_info">Info</string>
@@ -55,7 +54,6 @@
     <string name="welcome_tos_prefix">Ved at fortsætte accepterer du vores</string>
     <string name="onboarding_welcome_title">OUTKAST</string>
     <string name="onboarding_welcome_description">En Nostr-klient, der taler direkte. Ingen virksomhed sidder i midten: dine noter, beskeder og følger kommer direkte fra relæer du vælger, din nøgle aldrig forlader denne enhed, og der er ingen konto at tilmelde sig.</string>
-    <string name="login_security_notice">Amber anbefales til sikrere nøglehåndtering. Du skal ikke rawdog dit nec ind i en app, du ikke kender. Stol ikke på, verificer: hvis du ikke forstår koden, har en AI gennemgå lageret, før du indtaster følsomme nøgler.</string>
     <string name="legal_tos_hint_highlighted_word">Tjenestevilkår</string>
     <string name="legal_privacy_policy_hint_highlighted_word">Privacy Policy</string>
     <string name="onboarding_title_create_account">Opret konto</string>
@@ -87,18 +85,14 @@
     <string name="login_title">Log ind</string>
     <string name="login_with_amber_button">Log ind med Amber</string>
     <string name="login_amber_primary_hint">Amber holder din private nøgle i en dedikeret signer og godkender adgang sikkert.</string>
-    <string name="login_nsec_unsafe">Log ind med nsec – usikkert</string>
     <string name="login_with_bunker">Forbind med en bunker</string>
     <string name="login_bunker_url_hint">bunker: / /…</string>
     <string name="login_bunker_button_connect">Forbind</string>
     <string name="login_enter_bunker_url">Indsæt bunkeren forbindelsesstreng din signator gav dig:</string>
     <string name="login_amber_required">OUTKAST tegn med Amber. Installer Amber til at fortsætte.</string>
-    <string name="login_description">Indtast din Nostr nøgle til at logge på:</string>
     <string name="login_button_sign_in">Log ind</string>
     <string name="login_button_paste_your_key">Indsæt din nøgle</string>
     <string name="login_button_paste_new_key">Indsæt ny nøgle</string>
-    <string name="login_enter_nsec_key">Indtast din Nostr nøgle til at logge på:</string>
-    <string name="login_invalid_nsec_key">Indtast en gyldig nostr-nøgle, \n startende med "nsec":</string>
     <string name="scan_code_title">Scan-kode</string>
     <string name="scan_code_remote_login_title">Remote Login</string>
     <string name="scan_code_manual_entry_title">Indtast alt</string>
@@ -585,7 +579,6 @@
     <string name="accessibility_long_reads">Langtidslæsning</string>
     <string name="settings_account_title">Konto</string>
     <string name="settings_accounts_title">Konti</string>
-    <string name="settings_accounts_description">Administrer konti underskrevet på denne enhed - skifte mellem dem, logge ud, eller tilføje en anden med nsec, Amber, eller en bunker forbindelse.</string>
     <string name="settings_accounts_manage_button">Administrer konti</string>
     <string name="settings_account_copy_public_key">Kopiér offentlig nøgle</string>
     <string name="settings_account_public_key_hint">Alle på Nostr kan finde dig via din offentlige nøgle. Du er velkommen til at dele overalt.</string>
