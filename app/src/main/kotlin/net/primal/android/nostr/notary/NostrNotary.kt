@@ -51,6 +51,7 @@ import net.primal.domain.nostr.cryptography.SignResult
 import net.primal.domain.nostr.cryptography.SignatureException
 import net.primal.domain.nostr.cryptography.SigningKeyNotFoundException
 import net.primal.domain.nostr.cryptography.SigningRejectedException
+import net.primal.domain.nostr.cryptography.asSignatureOf
 import net.primal.domain.nostr.cryptography.signOrThrow
 import net.primal.domain.nostr.cryptography.utils.CryptoUtils
 import net.primal.domain.nostr.cryptography.utils.hexToNpubHrp
@@ -96,13 +97,35 @@ class NostrNotary @Inject constructor(
             return SignResult.Rejected(error)
         }
 
-        return if (result != null) {
-            SignResult.Signed(result)
-        } else {
-            signMutex.withLock {
-                setEffect(NotarySideEffect.RequestSignature(unsignedNostrEvent))
-                _responses.receive()
+        return when {
+            result == null -> askTheExternalSigner(unsignedNostrEvent)
+            isPromptBasedSigner -> checkSignerAnswer(request = unsignedNostrEvent, answer = result)
+            else -> SignResult.Signed(result)
+        }
+    }
+
+    private suspend fun askTheExternalSigner(request: NostrUnsignedEvent): SignResult =
+        signMutex.withLock {
+            // An answer nobody was waiting for any more — the screen that asked was left, or the
+            // request was cancelled — must not become the answer to this one.
+            while (_responses.tryReceive().isSuccess) {
+                Napier.d { "Discarding a late answer from the external signer." }
             }
+            setEffect(NotarySideEffect.RequestSignature(request))
+            when (val response = _responses.receive()) {
+                is SignResult.Signed -> checkSignerAnswer(request = request, answer = response.event)
+                is SignResult.Rejected -> response
+            }
+        }
+
+    /** What another program or a bunker sent back is only used if it is the event that was asked for. */
+    private fun checkSignerAnswer(request: NostrUnsignedEvent, answer: NostrEvent): SignResult {
+        val signed = answer.asSignatureOf(request)
+        return if (signed != null) {
+            SignResult.Signed(signed)
+        } else {
+            Napier.w { "Rejected a signer answer that does not match the kind ${request.kind} event requested." }
+            SignResult.Rejected(SigningRejectedException("The signer did not sign the requested event."))
         }
     }
 

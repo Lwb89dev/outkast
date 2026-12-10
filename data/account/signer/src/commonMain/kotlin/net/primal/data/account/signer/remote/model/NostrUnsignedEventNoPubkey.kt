@@ -1,15 +1,18 @@
 package net.primal.data.account.signer.remote.model
 
 import kotlin.time.Clock
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import net.primal.domain.nostr.NostrUnsignedEvent
 
 @Serializable
+@OptIn(ExperimentalSerializationApi::class)
 data class NostrUnsignedEventNoPubkey(
-    @SerialName("created_at") val createdAt: Long = Clock.System.now().epochSeconds,
-    val tags: List<JsonArray> = emptyList(),
+    @EncodeDefault @SerialName("created_at") val createdAt: Long = Clock.System.now().epochSeconds,
+    @EncodeDefault val tags: List<JsonArray> = emptyList(),
     val kind: Int,
     val content: String,
 )

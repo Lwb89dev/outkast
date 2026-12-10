@@ -75,3 +75,34 @@ fun NostrEvent.hasValidIdAndSignature(): Boolean {
         false
     }
 }
+
+/**
+ * [request] signed with this event's signature, or null if this is not a valid signature of exactly
+ * that request by the account it names.
+ *
+ * An external or remote signer is another program, and a bunker's answer travels over relays, so what
+ * comes back is not used as it is: the result is rebuilt from [request] and only the signature is taken
+ * from the signer.
+ */
+fun NostrEvent.asSignatureOf(request: NostrUnsignedEvent): NostrEvent? =
+    try {
+        val expectedId = request.calculateEventId()
+        val signed = NostrEvent(
+            id = expectedId.toHex(),
+            pubKey = request.pubKey,
+            createdAt = request.createdAt,
+            kind = request.kind,
+            tags = request.tags,
+            content = request.content,
+            sig = sig,
+        )
+        val isForThisRequest = id.equals(signed.id, ignoreCase = true)
+        val isSignedByThisAccount = CryptoUtils.verifySchnorr(
+            signature = Hex.decode(sig),
+            hash = expectedId,
+            pubKey = Hex.decode(request.pubKey),
+        )
+        signed.takeIf { isForThisRequest && isSignedByThisAccount }
+    } catch (_: Throwable) {
+        null
+    }
