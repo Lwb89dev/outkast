@@ -19,10 +19,13 @@ import net.primal.data.local.dao.notifications.Notification as NotificationPO
 import net.primal.data.local.db.CachingDatabase
 import net.primal.data.remote.api.notifications.NotificationsApi
 import net.primal.data.repository.cache.LocalEventCache
+import net.primal.data.repository.feed.toFeedResponse
 import net.primal.data.repository.fetch.SessionSyncRelayGate
 import net.primal.data.repository.mappers.local.asNotificationDO
 import net.primal.data.repository.notifications.paging.NotificationsRemoteMediator
 import net.primal.domain.nostr.NostrEvent
+import net.primal.domain.nostr.cryptography.hasValidIdAndSignature
+import net.primal.domain.nostr.pubkeyTagValues
 import net.primal.domain.nostr.relay.RelayEventQuerier
 import net.primal.domain.notifications.Notification as NotificationDO
 import net.primal.domain.notifications.NotificationGroup
@@ -105,6 +108,24 @@ internal class NotificationRepositoryImpl(
                 until = oldest - 1
                 Napier.d("Notification backfill page ${page + 1}: ${result.notifications.size} rows")
             }
+        }
+
+    override suspend fun receiveNotificationEvent(userId: String, event: NostrEvent) =
+        withContext(dispatcherProvider.io()) {
+            if (userId !in event.tags.pubkeyTagValues() || !event.hasValidIdAndSignature()) return@withContext
+            val querier = relayEventQuerier ?: return@withContext
+            val fetcher = RelayNotificationsFetcher(querier, localEventCache)
+            val resolved = fetcher.resolveEvents(userId, NotificationGroup.ALL, 1, listOf(event))
+            // Store before metadata enrichment: an unavailable profile relay must not delay alerts.
+            RelayNotificationsResult(
+                notifications = resolved.notifications,
+                feedResponse = resolved.contentEvents.toFeedResponse(emptyList()),
+            ).persist(userId, NotificationGroup.ALL, database)
+            val metadata = fetcher.fetchMetadataFor(resolved)
+            RelayNotificationsResult(
+                notifications = resolved.notifications,
+                feedResponse = (resolved.contentEvents + metadata).toFeedResponse(metadata),
+            ).persist(userId, NotificationGroup.ALL, database)
         }
 
     override fun observeSeenNotifications(

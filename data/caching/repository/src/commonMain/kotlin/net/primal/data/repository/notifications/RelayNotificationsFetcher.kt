@@ -88,8 +88,17 @@ internal class RelayNotificationsFetcher(
         until: Long? = null,
     ): NotificationEvents {
         val page = fetchPageEvents(userId = userId, group = group, limit = limit, until = until)
-        val events = page.events
+        return resolveEvents(userId, group, limit, page.events, page.isFull)
+    }
 
+    /** Enriches live events without querying the inbox again for each incoming interaction. */
+    suspend fun resolveEvents(
+        userId: String,
+        group: NotificationGroup,
+        limit: Int,
+        events: List<NostrEvent>,
+        pageIsFull: Boolean = false,
+    ): NotificationEvents {
         val notifications = events.mapNotNull { it.asNotification(userId) }
             .filter { it.type.belongsTo(group) }
             .distinctBy { it.notificationId }
@@ -139,7 +148,7 @@ internal class RelayNotificationsFetcher(
             // Pagination must key off what the relays returned, not off the group-filtered rows.
             // Judging by the filtered count declared the end of the list as soon as a tab was
             // sparse — the Zaps tab stopped after its first page even with older zaps available.
-            relayEventCount = if (page.isFull) maxOf(events.size, limit) else events.size,
+            relayEventCount = if (pageIsFull) maxOf(events.size, limit) else events.size,
         )
     }
 
@@ -277,7 +286,8 @@ internal class RelayNotificationsFetcher(
             NostrEventKind.Reaction.value -> if (target != null) NotificationType.YOUR_POST_WAS_LIKED else null
             NostrEventKind.ShortTextNoteRepost.value, NostrEventKind.GenericRepost.value ->
                 if (target != null) NotificationType.YOUR_POST_WAS_REPOSTED else null
-            NostrEventKind.Zap.value -> if (target != null) NotificationType.YOUR_POST_WAS_ZAPPED else null
+            // Profile zaps have a recipient p tag and no target note. They still deserve an alert.
+            NostrEventKind.Zap.value -> NotificationType.YOUR_POST_WAS_ZAPPED
             // A NIP-22 comment answers through its lowercase `e` just as a reply does through its
             // `e`, and the first `e` tag is the one that names the parent in both. A picture post
             // that mentions someone, or that answers a note, is the same kind of notice.

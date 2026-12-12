@@ -8,6 +8,7 @@ import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 @DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
@@ -54,6 +55,20 @@ interface DirectMessageDao {
         """,
     )
     suspend fun participantsWrittenTo(ownerId: String): List<String>
+
+    @Query(
+        """
+        SELECT d.* FROM DirectMessageData d
+        WHERE d.ownerId = :ownerId AND d.receiverId = :ownerId AND d.senderId != :ownerId
+          AND d.createdAt >= :since
+          AND NOT EXISTS (
+              SELECT 1 FROM MutedItemData m
+              WHERE m.ownerId = d.ownerId AND m.type = 'User' AND m.item = d.senderId
+          )
+        ORDER BY d.createdAt ASC, d.messageId ASC
+        """,
+    )
+    fun observeIncomingMessages(ownerId: String, since: Long): Flow<List<DirectMessageData>>
 
     @Query("DELETE FROM DirectMessageData WHERE ownerId = :ownerId")
     suspend fun deleteAllByOwnerId(ownerId: String)

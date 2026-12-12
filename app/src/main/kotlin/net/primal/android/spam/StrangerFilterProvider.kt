@@ -15,14 +15,14 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import net.primal.android.pow.PowSettingsStore
-import net.primal.android.user.accounts.active.ActiveAccountStore
+import net.primal.android.user.accounts.UserAccountsStore
 import net.primal.core.utils.coroutines.DispatcherProvider
 import net.primal.domain.wot.WebOfTrustRepository
 
 @Singleton
 class StrangerFilterProvider @Inject constructor(
     dispatcherProvider: DispatcherProvider,
-    private val activeAccountStore: ActiveAccountStore,
+    private val accountsStore: UserAccountsStore,
     private val settingsStore: PowSettingsStore,
     private val webOfTrustRepository: WebOfTrustRepository,
 ) {
@@ -58,7 +58,11 @@ class StrangerFilterProvider @Inject constructor(
 
     private fun observe(userId: String, rule: Rule): Flow<StrangerFilter?> =
         combine(
-            activeAccountStore.activeUserAccount.map { it.following }.distinctUntilChanged(),
+            accountsStore.userAccounts.map { accounts ->
+                accounts.find {
+                    it.pubkey == userId
+                }?.following.orEmpty()
+            }.distinctUntilChanged(),
             webOfTrustRepository.observeQualifiedPubkeys(userId, rule.minFollowers),
             webOfTrustRepository.observeComputedAt(userId),
         ) { following, network, computedAt ->

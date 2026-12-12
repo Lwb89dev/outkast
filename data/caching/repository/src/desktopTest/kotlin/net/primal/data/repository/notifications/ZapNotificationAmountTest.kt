@@ -29,6 +29,15 @@ class ZapNotificationAmountTest {
         assertEquals(21L, result.notifications.single().satsZapped)
     }
 
+    @Test
+    fun `profile zaps without a target note still raise notifications`() =
+        runBlocking {
+            val receipt = zapReceipt(bolt11 = null, requestAmountMillisats = "21000")
+            val result = fetch(receipt.copy(tags = receipt.tags.filterNot { it.firstOrNull() == JsonPrimitive("e") }))
+            assertEquals(21L, result.notifications.single().satsZapped)
+            assertEquals(null, result.notifications.single().actionPostId)
+        }
+
     private suspend fun fetch(receipt: NostrEvent): RelayNotificationsResult =
         RelayNotificationsFetcher(querier = FixedQuerier(receipt))
             .fetch(userId = RECEIVER_ID, group = NotificationGroup.ZAPS, limit = 20)

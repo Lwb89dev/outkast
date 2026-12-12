@@ -1417,4 +1417,21 @@
         <item quantity="one">%d account con questa ampiezza</item>
         <item quantity="other">%d account con questa ampiezza</item>
     </plurals>
+    <string name="system_notifications_service_channel">Notifiche in background</string>
+    <string name="system_notifications_listening_title">Le notifiche OUTKAST sono attive</string>
+    <string name="system_notifications_listening_body">In ascolto di attività e messaggi cifrati sui tuoi relay.</string>
+    <string name="system_notifications_reactions_channel">Mi piace e reazioni</string>
+    <string name="system_notifications_replies_channel">Risposte e commenti</string>
+    <string name="system_notifications_mentions_channel">Menzioni</string>
+    <string name="system_notifications_wallet_channel">Transazioni del wallet</string>
+    <string name="system_notifications_zap_amount">%1$d sats</string>
+    <string name="system_notifications_payment_received">Pagamento ricevuto</string>
+    <string name="system_notifications_payment_sent">Pagamento inviato</string>
+    <string name="system_notifications_battery_title">Consenti le notifiche in background</string>
+    <string name="system_notifications_battery_body">Per ricevere subito le notifiche a schermo spento, consenti a OUTKAST di funzionare senza restrizioni della batteria.</string>
+    <string name="system_notifications_battery_button">Impostazioni batteria</string>
+    <string name="system_notifications_android_settings">Impostazioni notifiche Android</string>
+    <string name="system_notifications_profile_zap">ti ha inviato uno zap</string>
+    <string name="system_notifications_categories_title">Categorie delle notifiche Android</string>
+    <string name="system_notifications_in_app_followers">Follower nella inbox dell\'app</string>
 </resources>

@@ -180,6 +180,12 @@ android {
 
         create("altRelease") {
             initWith(getByName("release"))
+            // Instrumentation reuses the release signing key and encrypted storage. Keeping the
+            // test target unshrunk preserves JUnit classes supplied transitively by its libraries.
+            if (providers.gradleProperty("outkast.testBuildType").orNull == "altRelease") {
+                isMinifyEnabled = false
+                isShrinkResources = false
+            }
             signingConfig = try {
                 signingConfigs.getByName("alternative")
             } catch (_: UnknownDomainObjectException) {
@@ -205,6 +211,9 @@ android {
             res.directories.add("src/release/res")
         }
     }
+
+    // Allows device verification against the installed, signed build without replacing account storage.
+    testBuildType = providers.gradleProperty("outkast.testBuildType").orElse("debug").get()
 
     buildFeatures {
         compose = true
@@ -466,6 +475,7 @@ dependencies {
     testImplementation(libs.room.testing)
     testImplementation(libs.okhttp.mockwebserver)
 
+    androidTestImplementation(project(":data:caching:local"))
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.compose.ui.test.junit4)

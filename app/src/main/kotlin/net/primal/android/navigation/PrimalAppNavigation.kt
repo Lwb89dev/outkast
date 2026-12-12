@@ -1476,6 +1476,7 @@ private fun NavGraphBuilder.chat(
 ) = composable(
     route = route,
     arguments = arguments,
+    deepLinks = listOf(navDeepLink { uriPattern = "https://nostrich.org/messages/{$PROFILE_ID}" }),
     enterTransition = { primalSlideInHorizontallyFromEnd },
     exitTransition = { primalScaleOut },
     popEnterTransition = { primalScaleIn },

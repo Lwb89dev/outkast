@@ -9,6 +9,32 @@ the LibreNostr/OUTKAST fork on top of the imported `3.5.25` baseline.
 
 ## [Unreleased]
 
+### Added
+
+- **Choose which notifications Android receives.** Settings → Notifications now exposes separate
+  switches for Likes, Comments, Zaps, Direct Messages and New Followers, plus Reposts, Mentions
+  and Wallet Transactions. Choices are saved immediately for each account and kept separate from
+  the in-app notification inbox.
+- **Background relay listening.** An ongoing Android notification keeps the relay listener active
+  while OUTKAST is in the background. The service resumes after an app update or device restart.
+- Android notification channels for each category, battery/background restriction guidance, and
+  optional NWC payment notifications when supported and authorized by the connected wallet.
+
+### Fixed
+
+- Enabled notification preferences previously populated the in-app inbox without delivering
+  notifications to Android. Relay events now reach the system notification tray.
+- Direct-message listening no longer stops when the app leaves the foreground. NIP-17 subscriptions
+  include backdated gift wraps, and legacy NIP-04 messages also receive live system notifications.
+- Cold starts promote the listener before initializing repositories. Every service start restores
+  foreground status, including after Android background restrictions are removed.
+- Reconnecting or restarting no longer repeats already delivered notifications. Notification bursts
+  are paced, and private message contents remain hidden on the lock screen.
+- Profile zaps without a target note now produce notifications, and relay subscriptions recover from
+  an offline first connection.
+- Rapid preference changes no longer overwrite one another or unrelated account settings. A queued
+  change stays with its original account even if another account is selected before it is saved.
+
 ## [2.10.1] - 2026-12-10
 
 ### Changed

@@ -18,20 +18,21 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.onSubscription
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.timeout
 import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.transformWhile
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Mutex
@@ -76,6 +77,7 @@ class RelayPool(
 ) {
 
     companion object {
+        private const val LIVE_SUBSCRIPTION_RETRY_MS = 10_000L
         const val PUBLISH_TIMEOUT = 10_000
         const val SUBSCRIBE_TIMEOUT = 8_000
         const val FIRST_EOSE_GRACE_MS = 400L
@@ -379,55 +381,62 @@ class RelayPool(
     }
 
     /** Prevent a malformed/custom filter from turning one UI action into an unbounded relay dump. */
-    private fun JsonObject.withSafeLimit(): JsonObject = buildJsonObject {
-        forEach { (key, value) -> if (key != "limit") put(key, value) }
-        val requested = this@withSafeLimit["limit"]?.jsonPrimitive?.intOrNull
-        put("limit", JsonPrimitive((requested ?: MAX_EVENTS_PER_QUERY).coerceIn(1, MAX_EVENTS_PER_QUERY)))
-    }
+    private fun JsonObject.withSafeLimit(): JsonObject =
+        buildJsonObject {
+            forEach { (key, value) -> if (key != "limit") put(key, value) }
+            val requested = this@withSafeLimit["limit"]?.jsonPrimitive?.intOrNull
+            put("limit", JsonPrimitive((requested ?: MAX_EVENTS_PER_QUERY).coerceIn(1, MAX_EVENTS_PER_QUERY)))
+        }
 
     /**
      * Keeps a Nostr REQ open on every read relay and forwards events until the
      * collector cancels. The socket subscription helper re-sends REQ after a
      * reconnect, so live feeds survive transient relay disconnects.
      */
-    fun subscribe(filter: JsonObject): kotlinx.coroutines.flow.Flow<NostrEvent> = channelFlow {
-        val clients = readClients()
-        if (clients.isEmpty()) return@channelFlow
+    fun subscribe(filter: JsonObject): kotlinx.coroutines.flow.Flow<NostrEvent> =
+        channelFlow {
+            val clients = readClients()
+            if (clients.isEmpty()) return@channelFlow
 
-        val rootSubscriptionId = subscriptionIdFactory()
-        if (!tryAcquireSubscription()) return@channelFlow
-        val safeFilter = filter.withSafeLimit()
-        val matcher = RelayFilterMatcher(safeFilter)
-        clients.forEachIndexed { index, client ->
-            val subscriptionId = "$rootSubscriptionId-$index"
-            launch {
-                try {
-                    client.subscription(subscriptionId = subscriptionId, data = safeFilter).collect { message ->
-                        when (message) {
-                            is NostrIncomingMessage.EventMessage ->
-                                message.nostrEvent?.takeIf(matcher::matches)?.let { send(it) }
-                            is NostrIncomingMessage.EventsMessage ->
-                                message.nostrEvents.filter(matcher::matches).forEach { send(it) }
-                            is NostrIncomingMessage.NoticeMessage ->
-                                Napier.w { "NOTICE from ${client.socketUrl}: ${message.message}" }
-                            else -> Unit
+            val rootSubscriptionId = subscriptionIdFactory()
+            if (!tryAcquireSubscription()) return@channelFlow
+            val safeFilter = filter.withSafeLimit()
+            val matcher = RelayFilterMatcher(safeFilter)
+            clients.forEachIndexed { index, client ->
+                val subscriptionId = "$rootSubscriptionId-$index"
+                launch {
+                    while (currentCoroutineContext().isActive) {
+                        try {
+                            client.subscription(subscriptionId = subscriptionId, data = safeFilter).collect { message ->
+                                when (message) {
+                                    is NostrIncomingMessage.EventMessage ->
+                                        message.nostrEvent?.takeIf(matcher::matches)?.let { send(it) }
+                                    is NostrIncomingMessage.EventsMessage ->
+                                        message.nostrEvents.filter(matcher::matches).forEach { send(it) }
+                                    is NostrIncomingMessage.NoticeMessage ->
+                                        Napier.w { "NOTICE from ${client.socketUrl}: ${message.message}" }
+                                    else -> Unit
+                                }
+                            }
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            Napier.w(throwable = error) { "SUBSCRIBE failed on ${client.socketUrl}; retrying" }
                         }
+                        // An offline cold start must recover without reopening the app. A failed
+                        // first connect has no connectionGeneration to re-emit the REQ for us.
+                        delay(LIVE_SUBSCRIPTION_RETRY_MS)
                     }
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (error: Exception) {
-                    Napier.w(throwable = error) { "SUBSCRIBE failed on ${client.socketUrl}" }
+                }
+            }
+
+            awaitClose {
+                activeSubscriptions.decrementAndGet()
+                clients.forEachIndexed { index, client ->
+                    scope.launch { runCatching { client.sendCLOSE("$rootSubscriptionId-$index") } }
                 }
             }
         }
-
-        awaitClose {
-            activeSubscriptions.decrementAndGet()
-            clients.forEachIndexed { index, client ->
-                scope.launch { runCatching { client.sendCLOSE("$rootSubscriptionId-$index") } }
-            }
-        }
-    }
 
     private fun readClients(): List<NostrSocketClient> = clientsFor { it.read }
 

@@ -33,7 +33,10 @@ class UserAccountsStore @Inject constructor(
 
     suspend fun getAndUpdateAccount(userId: String, reducer: UserAccount.() -> UserAccount): UserAccount =
         writeMutex.withLock {
-            val current = findByIdOrNull(userId = userId) ?: UserAccount.buildLocal(pubkey = userId)
+            // The shared StateFlow can lag behind a completed write. Read DataStore under the
+            // write mutex so two rapid preference changes cannot overwrite each other.
+            val current = persistence.data.first().find { it.pubkey == userId }
+                ?: UserAccount.buildLocal(pubkey = userId)
             val updated = current.reducer()
             updateOrInsertAccount(updated)
             updated

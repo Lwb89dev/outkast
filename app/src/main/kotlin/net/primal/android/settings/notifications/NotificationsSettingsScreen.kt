@@ -1,6 +1,10 @@
 package net.primal.android.settings.notifications
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,14 +23,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,7 +52,6 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.librenostr.android.R
-import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
@@ -52,6 +60,7 @@ import net.primal.android.core.compose.PrimalScaffold
 import net.primal.android.core.compose.PrimalSwitch
 import net.primal.android.core.compose.PrimalTopAppBar
 import net.primal.android.core.compose.SignatureErrorColumn
+import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.core.compose.icons.PrimalIcons
 import net.primal.android.core.compose.icons.primaliconpack.ArrowBack
 import net.primal.android.core.compose.icons.primaliconpack.FeedLikeOutline
@@ -66,6 +75,7 @@ import net.primal.android.core.compose.icons.primaliconpack.Notifications
 import net.primal.android.core.compose.icons.primaliconpack.Zap
 import net.primal.android.core.compose.preview.PrimalPreview
 import net.primal.android.core.utils.getNotificationSettingsIntent
+import net.primal.android.core.utils.isBackgroundExecutionRestricted
 import net.primal.android.settings.notifications.NotificationsSettingsContract.UiEvent.NotificationSettingsChanged
 import net.primal.android.settings.notifications.NotificationsSettingsContract.UiState.ApiError
 import net.primal.android.settings.notifications.ui.NotificationSwitchUi
@@ -182,16 +192,17 @@ private fun NotificationsContent(
             onChange = { eventPublisher(NotificationsSettingsContract.UiEvent.PushNotificationsToggled(it)) },
         )
 
+        NotificationEventFiltersBlock(
+            notifications = state.pushNotificationsSettings,
+            eventPublisher = eventPublisher,
+        )
+        Spacer(modifier = Modifier.height(16.dp))
         FollowNotificationsSection(
             modifier = Modifier.padding(bottom = 12.dp),
             showFollowNotifications = state.showFollowNotifications,
             onChange = { eventPublisher(NotificationsSettingsContract.UiEvent.FollowNotificationsToggled(it)) },
         )
 
-        NotificationEventFiltersBlock(
-            notifications = state.pushNotificationsSettings,
-            eventPublisher = eventPublisher,
-        )
         Spacer(modifier = Modifier.height(8.dp))
         Spacer(modifier = Modifier.height(16.dp))
     }
@@ -214,7 +225,7 @@ private fun NotificationEventFiltersBlock(
     ) {
         Text(
             modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
-            text = stringResource(R.string.settings_notifications_event_filters_title),
+            text = stringResource(R.string.system_notifications_categories_title),
             fontWeight = FontWeight.Medium,
             style = AppTheme.typography.bodySmall,
         )
@@ -248,10 +259,14 @@ private fun NotificationEventFiltersBlock(
 }
 
 private val NOTIFICATION_EVENT_TYPES = listOf(
-    NotificationSettingsType.PushNotifications.NewFollows,
-    NotificationSettingsType.PushNotifications.DirectMessages,
     NotificationSettingsType.PushNotifications.Reactions,
     NotificationSettingsType.PushNotifications.Replies,
+    NotificationSettingsType.PushNotifications.Zaps,
+    NotificationSettingsType.PushNotifications.DirectMessages,
+    NotificationSettingsType.PushNotifications.NewFollows,
+    NotificationSettingsType.PushNotifications.Reposts,
+    NotificationSettingsType.PushNotifications.Mentions,
+    NotificationSettingsType.PushNotifications.WalletTransactions,
 )
 
 @Composable
@@ -335,7 +350,7 @@ private fun FollowNotificationsSection(
     ) {
         NotificationSettingsRow(
             modifier = Modifier.height(48.dp),
-            title = stringResource(R.string.settings_notifications_show_new_followers),
+            title = stringResource(R.string.system_notifications_in_app_followers),
             enabled = showFollowNotifications,
             icon = PrimalIcons.Follow,
             onCheckedChange = onChange,
@@ -393,6 +408,8 @@ private fun NotificationSettingsRow(
 
 @ExperimentalPermissionsApi
 @Composable
+// Keep Android's permission and battery activity-result launchers in the same lifecycle owner.
+@Suppress("LongMethod")
 private fun PushNotificationSection(
     modifier: Modifier,
     pushNotificationsEnabled: Boolean,
@@ -412,6 +429,14 @@ private fun PushNotificationSection(
     ) {
         val enabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
         onChange(enabled)
+    }
+
+    val powerManager = context.getSystemService(PowerManager::class.java)
+    var batteryExempt by remember { mutableStateOf(powerManager.isIgnoringBatteryOptimizations(context.packageName)) }
+    var backgroundRestricted by remember { mutableStateOf(context.isBackgroundExecutionRestricted()) }
+    val batteryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        batteryExempt = powerManager.isIgnoringBatteryOptimizations(context.packageName)
+        backgroundRestricted = context.isBackgroundExecutionRestricted()
     }
 
     Column(modifier = modifier) {
@@ -452,7 +477,26 @@ private fun PushNotificationSection(
                 },
             )
         }
-
+        TextButton(onClick = { systemSettingsLauncher.launch(context.getNotificationSettingsIntent()) }) {
+            Text(stringResource(R.string.system_notifications_android_settings))
+        }
+        if (pushNotificationsEnabled && (!batteryExempt || backgroundRestricted)) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                Text(stringResource(R.string.system_notifications_battery_title), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.system_notifications_battery_body), fontSize = 14.sp)
+                TextButton(onClick = {
+                    batteryLauncher.launch(
+                        Intent(
+                            if (backgroundRestricted) Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+                            else Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                            Uri.parse("package:${context.packageName}"),
+                        ),
+                    )
+                }) {
+                    Text(stringResource(R.string.system_notifications_battery_button))
+                }
+            }
+        }
     }
 }
 

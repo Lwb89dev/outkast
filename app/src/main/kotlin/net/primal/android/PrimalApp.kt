@@ -45,6 +45,9 @@ class PrimalApp : Application(), CameraXConfig.Provider, coil.ImageLoaderFactory
     @Inject
     lateinit var outboxRelayCoordinatorLazy: Lazy<OutboxRelayCoordinator>
 
+    @Inject
+    lateinit var relayNotificationCoordinator: Lazy<net.primal.android.core.push.RelayNotificationCoordinator>
+
     override fun onCreate() {
         // Must run before super.onCreate(): the Ktor OkHttp engine factory has no Hilt scope to
         // receive a Context from, and Hilt's field injection for this class (crashReporter,
@@ -79,6 +82,7 @@ class PrimalApp : Application(), CameraXConfig.Provider, coil.ImageLoaderFactory
         // Triggers OutboxRelayCoordinator's construction (and its init{} enrichment loop) now
         // that PrimalRepositoryFactory.init() above has already run — see the field's own comment.
         outboxRelayCoordinatorLazy.get()
+        relayNotificationCoordinator.get().start()
     }
 
     // Supplies CameraX's configuration directly instead of letting it discover one at runtime by

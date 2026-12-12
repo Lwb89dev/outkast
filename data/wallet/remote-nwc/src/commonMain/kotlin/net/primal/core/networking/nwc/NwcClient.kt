@@ -11,6 +11,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
@@ -24,6 +26,7 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import net.primal.core.networking.nwc.nip47.GetBalanceResponsePayload
 import net.primal.core.networking.nwc.nip47.GetInfoResponsePayload
@@ -34,6 +37,7 @@ import net.primal.core.networking.sockets.NostrSocketClient
 import net.primal.core.networking.sockets.NostrSocketClientFactory
 import net.primal.core.networking.sockets.RelayConnectionBackoff
 import net.primal.core.networking.sockets.filterBySubscriptionId
+import net.primal.core.networking.sockets.subscription
 import net.primal.core.nips.encryption.service.NostrEncryptionService
 import net.primal.core.utils.getOrElse
 import net.primal.core.utils.runCatching
@@ -89,6 +93,70 @@ class NwcClient(
             deserializer = PayInvoiceResponsePayload.serializer(),
             replyTimeout = timeouts.payment,
         )
+
+    /** Optional NWC-02 payments, using only the connection's relays and dedicated encryption key. */
+    fun paymentNotifications(since: Long): Flow<NwcPaymentNotification> =
+        channelFlow {
+            connection.relays.take(MAX_RELAYS).forEach { url ->
+                launch {
+                    val socket = socketFactory(url)
+                    val subscriptionId = Uuid.random().toString()
+                    try {
+                        socket.subscription(
+                            subscriptionId,
+                            buildJsonObject {
+                                put(
+                                    "kinds",
+                                    buildJsonArray {
+                                        add(23196)
+                                        add(23197)
+                                    },
+                                )
+                                put("authors", buildJsonArray { add(connection.pubkey) })
+                                put("#p", buildJsonArray { add(connection.keypair.pubkey) })
+                                put("since", since)
+                                put("limit", 100)
+                            },
+                        ).collect { message ->
+                            val events = when (message) {
+                                is NostrIncomingMessage.EventMessage -> listOfNotNull(message.nostrEvent)
+                                is NostrIncomingMessage.EventsMessage -> message.nostrEvents
+                                else -> emptyList()
+                            }
+                            events.forEach { event -> parsePaymentNotification(event, since)?.let { send(it) } }
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        Napier.w { "Wallet notification relay unavailable." }
+                    } finally {
+                        closeQuietly { socket.close() }
+                    }
+                }
+            }
+        }
+
+    internal fun parsePaymentNotification(event: NostrEvent, since: Long): NwcPaymentNotification? {
+        if (event.kind !in listOf(23196, 23197) || event.pubKey != connection.pubkey ||
+            event.tagValue("p") != connection.keypair.pubkey || event.createdAt < since ||
+            !event.hasValidIdAndSignature()
+        ) {
+            return null
+        }
+        val plaintext = decryptOrNull(event.content) ?: return null
+        val payload = runCatching { CommonJson.parseToJsonElement(plaintext) as? JsonObject }.getOrNull() ?: return null
+        val type = payload.string("notification_type")
+        if (type !in listOf("payment_received", "payment_sent")) return null
+        val payment = payload["notification"] as? JsonObject ?: return null
+        val amount = (payment["amount"] as? JsonPrimitive)?.longOrNull?.takeIf { it >= 0 } ?: return null
+        val hash = payment.string("payment_hash")?.takeIf { it.isNotBlank() } ?: return null
+        return NwcPaymentNotification(
+            id = "$type:$hash",
+            createdAt = event.createdAt,
+            incoming = type == "payment_received",
+            amountSats = amount / 1000,
+        )
+    }
 
     /**
      * Sends one request through the first relay that can be reached. Once a request has gone out it

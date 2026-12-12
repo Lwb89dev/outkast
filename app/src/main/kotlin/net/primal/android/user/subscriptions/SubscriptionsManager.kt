@@ -14,6 +14,7 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.primal.android.user.accounts.active.ActiveAccountStore
@@ -55,9 +56,11 @@ class SubscriptionsManager @Inject constructor(
 
     private fun observeActiveAccount() =
         scope.launch {
-            activeAccountStore.activeUserId
+            activeAccountStore.activeUserAccount
+                .map { it.pubkey to it.pushNotificationsEnabled }
+                .distinctUntilChanged()
                 .flowWithLifecycle(lifecycle = lifecycle, minActiveState = Lifecycle.State.STARTED)
-                .collect { newActiveUserId ->
+                .collect { (newActiveUserId, _) ->
                     emitBadgesUpdate { Badges() }
                     unsubscribeAll()
                     when {
@@ -103,7 +106,10 @@ class SubscriptionsManager @Inject constructor(
     private fun subscribeAll(userId: String) {
         subscriptionsActive = true
         privateMessagesSubscription = scope.launch {
-            runCatching { chatRepository.collectNewMessages(userId = userId) }
+            // The foreground notification service owns enabled inboxes, including in the UI.
+            if (!activeAccountStore.activeUserAccount().pushNotificationsEnabled) {
+                runCatching { chatRepository.collectNewMessages(userId = userId) }
+            }
         }
     }
 

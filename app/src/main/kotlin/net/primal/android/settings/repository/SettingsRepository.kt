@@ -4,7 +4,6 @@ import javax.inject.Inject
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import net.primal.android.user.accounts.UserAccountsStore
-import net.primal.android.user.domain.UserAccount
 import net.primal.core.utils.coroutines.DispatcherProvider
 import net.primal.domain.global.ContentAppSettings
 import net.primal.domain.notifications.DEFAULT_ZAP_CONFIG
@@ -20,16 +19,11 @@ class SettingsRepository @Inject constructor(
         transform: ContentAppSettings.() -> ContentAppSettings,
     ) {
         withContext(dispatcherProvider.io()) {
-            val current = accountsStore.findByIdOrNull(userId)?.appSettings ?: defaultLocalAppSettings()
-            persistAppSettingsLocally(userId = userId, appSettings = current.transform())
+            accountsStore.getAndUpdateAccount(userId) {
+                val current = appSettings ?: defaultLocalAppSettings()
+                copy(appSettings = current.transform())
+            }
         }
-    }
-
-    private suspend fun persistAppSettingsLocally(userId: String, appSettings: ContentAppSettings) {
-        val currentUserAccount = accountsStore.findByIdOrNull(userId = userId)
-            ?: UserAccount.buildLocal(pubkey = userId)
-
-        accountsStore.upsertAccount(userAccount = currentUserAccount.copy(appSettings = appSettings))
     }
 
     private fun defaultLocalAppSettings(): ContentAppSettings =

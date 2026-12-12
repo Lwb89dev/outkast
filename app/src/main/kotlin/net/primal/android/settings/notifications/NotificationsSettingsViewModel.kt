@@ -3,20 +3,16 @@ package net.primal.android.settings.notifications
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.aakira.napier.Napier
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import net.primal.android.core.push.PushNotificationsTokenUpdater
 import net.primal.android.settings.notifications.NotificationsSettingsContract.UiEvent.DismissErrors
 import net.primal.android.settings.notifications.NotificationsSettingsContract.UiEvent.NotificationSettingsChanged
@@ -31,6 +27,7 @@ import net.primal.android.user.accounts.UserAccountsStore
 import net.primal.android.user.accounts.active.ActiveAccountStore
 import net.primal.core.utils.coroutines.DispatcherProvider
 import net.primal.domain.common.exception.NetworkException
+import net.primal.domain.global.ContentAppSettings
 import net.primal.domain.notifications.NotificationSettingsType
 import net.primal.domain.notifications.NotificationSettingsType.Preferences
 import net.primal.domain.notifications.NotificationSettingsType.PushNotifications
@@ -51,25 +48,25 @@ class NotificationsSettingsViewModel @Inject constructor(
         _state.getAndUpdate { it.reducer() }
     }
 
-    private val events: MutableSharedFlow<NotificationsSettingsContract.UiEvent> = MutableSharedFlow()
+    private val events = MutableSharedFlow<Pair<String, NotificationsSettingsContract.UiEvent>>()
+
     fun setEvent(event: NotificationsSettingsContract.UiEvent) =
-        viewModelScope.launch {
-            events.emit(event)
+        activeAccountStore.activeUserId().let { ownerId ->
+            viewModelScope.launch { events.emit(ownerId to event) }
         }
 
     init {
         observeEvents()
         observeActiveAccount()
-        observeDebouncedNotificationSettingsChanges()
     }
 
     private fun observeEvents() =
         viewModelScope.launch {
-            events.collect { event ->
+            events.collect { (ownerId, event) ->
                 when (event) {
                     DismissErrors -> setState { copy(error = null) }
                     is NotificationSettingsChanged -> {
-                        when (event.type) {
+                        if (ownerId == activeAccountStore.activeUserId()) when (event.type) {
                             is Preferences -> setState {
                                 copy(preferencesSettings = this.preferencesSettings.update(event))
                             }
@@ -82,36 +79,30 @@ class NotificationsSettingsViewModel @Inject constructor(
                                 copy(tabNotificationsSettings = this.tabNotificationsSettings.update(event))
                             }
                         }
+                        updateNotificationSetting(ownerId, event)
                     }
 
                     is NotificationsSettingsContract.UiEvent.PushNotificationsToggled ->
-                        updatePushNotificationsEnabled(event.value)
+                        updatePushNotificationsEnabled(ownerId, event.value)
 
                     is NotificationsSettingsContract.UiEvent.FollowNotificationsToggled ->
-                        updateShowFollowNotifications(event.value)
+                        updateShowFollowNotifications(ownerId, event.value)
                 }
             }
         }
 
-    private fun updatePushNotificationsEnabled(value: Boolean) =
-        viewModelScope.launch {
-            withContext(dispatcherProvider.io()) {
-                accountsStore.getAndUpdateAccount(activeAccountStore.activeUserId()) {
-                    copy(pushNotificationsEnabled = value)
-                }
-
-                pushNotificationsTokenUpdater.updateTokenForAllUsers()
-            }
+    private suspend fun updatePushNotificationsEnabled(ownerId: String, value: Boolean) {
+        withContext(dispatcherProvider.io()) {
+            accountsStore.getAndUpdateAccount(ownerId) { copy(pushNotificationsEnabled = value) }
+            pushNotificationsTokenUpdater.updateTokenForAllUsers()
         }
+    }
 
-    private fun updateShowFollowNotifications(value: Boolean) =
-        viewModelScope.launch {
-            withContext(dispatcherProvider.io()) {
-                accountsStore.getAndUpdateAccount(activeAccountStore.activeUserId()) {
-                    copy(showFollowNotifications = value)
-                }
-            }
+    private suspend fun updateShowFollowNotifications(ownerId: String, value: Boolean) {
+        withContext(dispatcherProvider.io()) {
+            accountsStore.getAndUpdateAccount(ownerId) { copy(showFollowNotifications = value) }
         }
+    }
 
     private fun <T : NotificationSettingsType> List<NotificationSwitchUi<T>>.update(
         event: NotificationSettingsChanged,
@@ -123,74 +114,46 @@ class NotificationsSettingsViewModel @Inject constructor(
         }
     }
 
-    @OptIn(FlowPreview::class)
-    private fun observeDebouncedNotificationSettingsChanges() =
-        viewModelScope.launch {
-            events.filterIsInstance<NotificationSettingsChanged>()
-                .debounce(1.seconds)
-                .collect {
-                    updateNotificationsSettings(
-                        tabNotificationsSettings = state.value.tabNotificationsSettings,
-                        pushNotificationsSettings = state.value.pushNotificationsSettings,
-                        preferencesSettings = state.value.preferencesSettings,
-                    )
-                }
-        }
-
     private fun observeActiveAccount() =
         viewModelScope.launch {
             activeAccountStore.activeUserAccount
                 .collect { activeAccount ->
+                    val settings = activeAccount.appSettings ?: DEFAULT_NOTIFICATION_SETTINGS
                     setState {
                         copy(
                             pushNotificationsEnabled = activeAccount.pushNotificationsEnabled,
                             showFollowNotifications = activeAccount.showFollowNotifications,
-                            pushNotificationsSettings = activeAccount.appSettings?.mapAsPushNotificationSwitchUi()
-                                ?: emptyList(),
-                            tabNotificationsSettings = activeAccount.appSettings?.mapAsTabNotificationSwitchUi()
-                                ?: emptyList(),
-                            preferencesSettings = activeAccount.appSettings?.mapAsNotificationsPreferences()
-                                ?: emptyList(),
+                            pushNotificationsSettings = settings.mapAsPushNotificationSwitchUi(),
+                            tabNotificationsSettings = settings.mapAsTabNotificationSwitchUi(),
+                            preferencesSettings = settings.mapAsNotificationsPreferences(),
                         )
                     }
                 }
         }
 
-    private fun updateNotificationsSettings(
-        tabNotificationsSettings: List<NotificationSwitchUi<TabNotifications>>,
-        pushNotificationsSettings: List<NotificationSwitchUi<PushNotifications>>,
-        preferencesSettings: List<NotificationSwitchUi<Preferences>>,
-    ) = viewModelScope.launch {
-        val tabNotificationsJsonObject = tabNotificationsSettings.mapToRemoteTabNotificationsJsonObject()
-        val pushNotificationsJsonObject = pushNotificationsSettings.mapToRemoteJsonObject()
-        val preferencesJsonObject = preferencesSettings.mapToRemoteJsonObject()
+    private companion object {
+        val DEFAULT_NOTIFICATION_SETTINGS = ContentAppSettings(notifications = buildJsonObject {})
+    }
 
+    /** Persist only the changed preference, without a debounce or rewriting unrelated settings. */
+    private suspend fun updateNotificationSetting(ownerId: String, event: NotificationSettingsChanged) {
         try {
-            settingsRepository.updateAppSettingsLocally(activeAccountStore.activeUserId()) {
-                copy(
-                    notifications = tabNotificationsJsonObject,
-                    pushNotifications = pushNotificationsJsonObject,
-                    notificationsAdditional = preferencesJsonObject,
-                )
+            settingsRepository.updateAppSettingsLocally(ownerId) {
+                when (val type = event.type) {
+                    is PushNotifications -> copy(pushNotifications = pushNotifications.withFlag(type.id, event.value))
+                    is Preferences -> copy(notificationsAdditional = notificationsAdditional.withFlag(type.id, event.value))
+                    is TabNotifications -> copy(
+                        notifications = JsonObject(notifications.toMutableMap().apply {
+                            type.types.forEach { put(it.id, JsonPrimitive(event.value)) }
+                        }),
+                    )
+                }
             }
         } catch (error: NetworkException) {
             setState { copy(error = UpdateAppSettingsError(cause = error)) }
         }
     }
 
-    private fun List<NotificationSwitchUi<TabNotifications>>.mapToRemoteTabNotificationsJsonObject(): JsonObject {
-        return JsonObject(
-            content = this.flatMap { switchUi ->
-                switchUi.settingsType.types.map { it.id to JsonPrimitive(switchUi.enabled) }
-            }.toMap(),
-        )
-    }
-
-    private fun <T : NotificationSettingsType> List<NotificationSwitchUi<T>>.mapToRemoteJsonObject(): JsonObject {
-        return JsonObject(
-            content = this.associate {
-                it.settingsType.id to JsonPrimitive(value = it.enabled)
-            },
-        )
-    }
+    private fun JsonObject.withFlag(id: String, enabled: Boolean) =
+        JsonObject(toMutableMap().apply { put(id, JsonPrimitive(enabled)) })
 }

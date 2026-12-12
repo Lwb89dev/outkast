@@ -482,6 +482,32 @@ class RelayPoolTest {
         }
 
     @Test
+    fun subscribe_recoversWhenTheFirstConnectionAttemptWasOffline() =
+        runTest {
+            val pool = buildRelayPool()
+            pool.subscriptionIdFactory = { "recover" }
+            val incoming = MutableSharedFlow<NostrIncomingMessage>(extraBufferCapacity = 16)
+            val socket = buildQuerySocket("wss://recovered", incoming)
+            var attempts = 0
+            coEvery { socket.ensureSocketConnectionOrThrow() } answers {
+                attempts++
+                check(attempts != 1) { "offline" }
+            }
+            pool.socketClients = listOf(socket)
+            val received = mutableListOf<NostrEvent>()
+            val collecting = backgroundScope.launch {
+                pool.subscribe(buildRelayFilter(kinds = listOf(1))).collect { received += it }
+            }
+            runCurrent()
+            testScheduler.advanceTimeBy(10_001)
+            runCurrent()
+            incoming.emit(NostrIncomingMessage.EventMessage("recover-0", buildNostrEvent("recovered")))
+            runCurrent()
+            received.map { it.id } shouldBe listOf("recovered")
+            collecting.cancel()
+        }
+
+    @Test
     fun subscribe_dropsEventsTheFilterDidNotAskFor() =
         runTest {
             val relayPool = buildRelayPool()
@@ -513,10 +539,7 @@ class RelayPoolTest {
             add(JsonPrimitive(pubKey))
         }
 
-    private fun buildQuerySocket(
-        url: String,
-        incoming: MutableSharedFlow<NostrIncomingMessage>,
-    ): NostrSocketClient {
+    private fun buildQuerySocket(url: String, incoming: MutableSharedFlow<NostrIncomingMessage>): NostrSocketClient {
         return mockk(relaxed = true) {
             every { socketUrl } returns url
             every { incomingMessages } returns incoming
@@ -1038,8 +1061,14 @@ class RelayPoolTest {
             createdAt = 1_700_000_000L,
             sig = "sig",
             tags = listOf(
-                buildJsonArray { add(JsonPrimitive("relay")); add(JsonPrimitive(relayUrl)) },
-                buildJsonArray { add(JsonPrimitive("challenge")); add(JsonPrimitive(challenge)) },
+                buildJsonArray {
+                    add(JsonPrimitive("relay"))
+                    add(JsonPrimitive(relayUrl))
+                },
+                buildJsonArray {
+                    add(JsonPrimitive("challenge"))
+                    add(JsonPrimitive(challenge))
+                },
             ),
         )
 
@@ -1103,7 +1132,6 @@ class RelayPoolTest {
 
             coVerify(exactly = 0) { relayPool.socketClients.single().sendAUTH(any()) }
         }
-
 
     @Test
     fun query_emptyPoolReturnsEmptyResult() =

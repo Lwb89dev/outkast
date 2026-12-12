@@ -46,6 +46,7 @@ import net.primal.domain.nostr.NostrEventKind
 import net.primal.domain.nostr.NostrUnsignedEvent
 import net.primal.domain.nostr.asPubkeyTag
 import net.primal.domain.nostr.cryptography.MessageCipher
+import net.primal.domain.nostr.cryptography.hasValidIdAndSignature
 import net.primal.domain.nostr.findFirstProfileId
 import net.primal.domain.nostr.pubkeyTagValues
 import net.primal.domain.nostr.relay.RelayEventQuerier
@@ -430,6 +431,38 @@ internal class ChatRepositoryImpl(
             database.messageConversations().markAllConversationAsRead(ownerId = userId)
         }
     }
+
+    override fun observeIncomingMessages(userId: String, since: Long) =
+        database.messages().observeIncomingMessages(userId, since).map { messages ->
+            messages.map { it.asDirectMessageDO() }
+        }
+
+    override suspend fun receiveMessageEvent(userId: String, event: NostrEvent) =
+        withContext(dispatcherProvider.io()) {
+            if (event.kind != NostrEventKind.EncryptedDirectMessages.value ||
+                userId !in event.tags.pubkeyTagValues() || event.pubKey == userId ||
+                !event.hasValidIdAndSignature()
+            ) {
+                return@withContext
+            }
+            messagesProcessor.processMessageEventsAndSave(
+                userId = userId,
+                messages = listOf(event),
+                profileMetadata = emptyList(),
+                mediaResources = emptyList(),
+                primalUserNames = null,
+                primalPremiumInfo = null,
+                primalLegendProfiles = null,
+                blossomServerEvents = emptyList(),
+            )
+            val accepted = acceptedParticipants(userId, listOf(event))
+            database.withTransaction {
+                database.messageConversations().persistConversationIndex(
+                    userId,
+                    listOf(event).asConversationIndex(userId, accepted),
+                )
+            }
+        }
 
     override suspend fun collectNewMessages(userId: String) {
         val transport = nip17Transport ?: return

@@ -41,6 +41,9 @@ interface NotificationRepository {
      */
     suspend fun syncNotifications(userId: String, backfillPages: Int = DEFAULT_BACKFILL_PAGES)
 
+    /** Imports a live relay interaction through the same derivation as the notifications feed. */
+    suspend fun receiveNotificationEvent(userId: String, event: NostrEvent)
+
     companion object {
         /** Bounded on purpose: a public relay's history is effectively endless. */
         const val DEFAULT_BACKFILL_PAGES = 3

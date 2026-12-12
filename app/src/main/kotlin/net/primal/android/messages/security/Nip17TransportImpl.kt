@@ -242,7 +242,8 @@ class Nip17TransportImpl @Inject constructor(
             // kind-10050 exists, and until then they deliver to the bootstrap pool that
             // ownInboxRelays already covers. Best effort — it must never fail an inbox poll.
             announceOwnDmRelaysIfMissing(userId = userId, resolved = announceableInbox(userId))
-            val events = relays.queryEvents(
+            val events = relays.queryAccountEvents(
+                userId = userId,
                 filter = RelayFilter(
                     kinds = listOf(NostrEventKind.GiftWrap.value),
                     pubkeyTags = listOf(userId),
@@ -268,11 +269,13 @@ class Nip17TransportImpl @Inject constructor(
         flow {
             val dmRelays = ownInboxRelays(userId)
             emitAll(
-                relays.subscribeEvents(
+                relays.subscribeAccountEvents(
+                    userId = userId,
                     filter = RelayFilter(
                         kinds = listOf(NostrEventKind.GiftWrap.value),
                         pubkeyTags = listOf(userId),
-                        since = Clock.System.now().epochSeconds,
+                        // NIP-59 wrappers are backdated by up to two days, unlike the inner message.
+                        since = Clock.System.now().epochSeconds - 2 * 24 * 60 * 60,
                         limit = Nip17Transport.DEFAULT_FETCH_LIMIT,
                     ),
                     relays = dmRelays,

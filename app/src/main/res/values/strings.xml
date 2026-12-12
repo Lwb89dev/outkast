@@ -1523,4 +1523,21 @@
         <item quantity="one">%d account at this width</item>
         <item quantity="other">%d accounts at this width</item>
     </plurals>
+    <string name="system_notifications_service_channel">Background notifications</string>
+    <string name="system_notifications_listening_title">OUTKAST notifications are active</string>
+    <string name="system_notifications_listening_body">Listening for activity and encrypted messages on your relays.</string>
+    <string name="system_notifications_reactions_channel">Likes and reactions</string>
+    <string name="system_notifications_replies_channel">Replies and comments</string>
+    <string name="system_notifications_mentions_channel">Mentions</string>
+    <string name="system_notifications_wallet_channel">Wallet transactions</string>
+    <string name="system_notifications_zap_amount">%1$d sats</string>
+    <string name="system_notifications_payment_received">Payment received</string>
+    <string name="system_notifications_payment_sent">Payment sent</string>
+    <string name="system_notifications_battery_title">Allow background notifications</string>
+    <string name="system_notifications_battery_body">For prompt notifications with the screen off, allow OUTKAST to run without battery restrictions.</string>
+    <string name="system_notifications_battery_button">Battery settings</string>
+    <string name="system_notifications_android_settings">Android notification settings</string>
+    <string name="system_notifications_profile_zap">zapped you</string>
+    <string name="system_notifications_categories_title">Android notification categories</string>
+    <string name="system_notifications_in_app_followers">Show followers in app inbox</string>
 </resources>

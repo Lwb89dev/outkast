@@ -11,6 +11,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import net.primal.android.networking.relays.RelayPoolQueryResult
@@ -83,8 +84,33 @@ class Nip17TransportImplTest {
         mockk(relaxed = true) {
             coEvery { query(any()) } returns emptyList()
             coEvery { configuredUserRelays(any()) } returns emptyList()
-            coEvery { queryEvents(filter = any<RelayFilter>(), relays = any()) } returns
+            coEvery { queryAccountEvents(userId = any(), filter = any<RelayFilter>(), relays = any()) } returns
                 RelayPoolQueryResult(events = giftWraps.toList())
+        }
+
+    @Test
+    fun subscriptionIncludesBackdatedGiftWraps() =
+        runBlocking {
+            val wrap = realGiftWrapToRecipient("backdated live message")
+            val relayManager = relaysReturning()
+            io.mockk.every {
+                relayManager.subscribeAccountEvents(userId = recipientId, filter = any(), relays = any())
+            } answers {
+                val filter = secondArg<RelayFilter>()
+                check(filter.since!! <= System.currentTimeMillis() / 1000 - 24 * 60 * 60)
+                kotlinx.coroutines.flow.flowOf(wrap)
+            }
+            val transport = Nip17TransportImpl(
+                relayManager,
+                recipientNotary(),
+                createDispatcherProvider(),
+                noProofOfWork(),
+                mockk(),
+            )
+            val received = kotlinx.coroutines.withTimeout(10_000) {
+                transport.subscribeMessages(recipientId).first()
+            }
+            received.content shouldBe "backdated live message"
         }
 
     @Test

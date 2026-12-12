@@ -42,7 +42,6 @@ import net.primal.domain.nostr.NostrEvent
 import net.primal.domain.nostr.NostrEventKind
 import net.primal.domain.nostr.NostrUnsignedEvent
 import net.primal.domain.nostr.cryptography.SignResult
-import net.primal.domain.nostr.relay.RelayEventQuerier
 import net.primal.domain.nostr.relay.RelayEventSubscriber
 import net.primal.domain.nostr.relay.RelayFilter
 import net.primal.domain.nostr.relay.RelayQueryOutcome
@@ -256,15 +255,52 @@ class RelaysSocketManager @Inject constructor(
     }
 
     /** Keeps a private REQ on exactly the supplied NIP-17 relays for the collector's lifetime. */
-    fun subscribeEvents(filter: RelayFilter, relays: List<Relay>): Flow<NostrEvent> = flow {
-        val customPool = buildRelayPool(signAuthEvent = ::signAuthChallenge)
-        try {
+    fun subscribeEvents(filter: RelayFilter, relays: List<Relay>): Flow<NostrEvent> =
+        flow {
+            val customPool = buildRelayPool(signAuthEvent = ::signAuthChallenge)
+            try {
+                customPool.changeRelays(relays)
+                emitAll(customPool.subscribe(filter.toJsonObject()))
+            } finally {
+                customPool.destroy()
+            }
+        }
+
+    suspend fun queryAccountEvents(
+        userId: String,
+        filter: RelayFilter,
+        relays: List<Relay>,
+    ): RelayPoolQueryResult {
+        val customPool = buildRelayPool { challenge, url -> signAccountAuthChallenge(userId, challenge, url) }
+        return try {
             customPool.changeRelays(relays)
-            emitAll(customPool.subscribe(filter.toJsonObject()))
+            customPool.query(filter.toJsonObject())
         } finally {
             customPool.destroy()
         }
     }
+
+    /** Background accounts authenticate as themselves, never as the account visible in the UI. */
+    fun subscribeAccountEvents(
+        userId: String,
+        filter: RelayFilter,
+        relays: List<Relay>,
+        authenticate: Boolean = true,
+    ): Flow<NostrEvent> =
+        flow {
+            val signAuth: (suspend (String, String) -> NostrEvent?)? = if (authenticate) {
+                { challenge, url -> signAccountAuthChallenge(userId, challenge, url) }
+            } else {
+                null
+            }
+            val customPool = buildRelayPool(signAuthEvent = signAuth)
+            try {
+                customPool.changeRelays(relays)
+                emitAll(customPool.subscribe(filter.toJsonObject()))
+            } finally {
+                customPool.destroy()
+            }
+        }
 
     fun configuredUserRelays(userId: String): List<Relay> =
         usersDatabase.relays().findRelays(userId = userId, kind = RelayKind.UserRelay).map { it.mapToRelayDO() }
@@ -445,7 +481,14 @@ class RelaysSocketManager @Inject constructor(
      * fail here the same way a relay would if it simply never authenticates, no worse than today.
      */
     private suspend fun signAuthChallenge(challenge: String, relayUrl: String): NostrEvent? {
-        val userId = activeAccountStore.activeUserId()
+        return signAccountAuthChallenge(activeAccountStore.activeUserId(), challenge, relayUrl)
+    }
+
+    private suspend fun signAccountAuthChallenge(
+        userId: String,
+        challenge: String,
+        relayUrl: String,
+    ): NostrEvent? {
         if (userId.isEmpty()) return null
         val unsigned = NostrUnsignedEvent(
             pubKey = userId,

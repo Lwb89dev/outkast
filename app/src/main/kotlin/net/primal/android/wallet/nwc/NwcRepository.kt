@@ -7,14 +7,18 @@ import javax.inject.Inject
 import javax.inject.Qualifier
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import net.primal.core.networking.nwc.NwcClient
 import net.primal.core.networking.nwc.NwcNotSent
+import net.primal.core.networking.nwc.NwcPaymentNotification
 import net.primal.core.networking.nwc.NwcUri
 import net.primal.core.networking.nwc.NwcWalletError
 import net.primal.core.networking.nwc.nip47.GetInfoResponsePayload
@@ -51,6 +55,16 @@ class NwcRepository @Inject constructor(
         persistence.data
             .map { it[userId]?.toConnectionOrNull() }
             .distinctUntilChanged()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observePaymentNotifications(userId: String, since: Long): Flow<NwcPaymentNotification> =
+        persistence.data.map { it[userId] }.distinctUntilChanged().flatMapLatest { uri ->
+            if (uri == null) {
+                emptyFlow()
+            } else {
+                clients.getOrPut(uri) { newClient(NwcUri.parse(uri)) }.paymentNotifications(since)
+            }
+        }
 
     suspend fun findConnection(userId: String): NostrWalletConnect? =
         persistence.data.first()[userId]?.toConnectionOrNull()

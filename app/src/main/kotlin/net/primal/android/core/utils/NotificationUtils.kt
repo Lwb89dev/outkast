@@ -1,6 +1,7 @@
 package net.primal.android.core.utils
 
 import android.Manifest
+import android.app.ActivityManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -37,3 +38,8 @@ fun Context.getNotificationSettingsIntent(channelId: String? = null): Intent {
         }
     }
 }
+
+/** Battery optimization exemption and Android's background restriction are separate settings. */
+fun Context.isBackgroundExecutionRestricted(): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+        getSystemService(ActivityManager::class.java).isBackgroundRestricted

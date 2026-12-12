@@ -64,7 +64,13 @@ interface ChatRepository {
      */
     suspend fun markConversationAsReadLocally(userId: String, conversationUserId: String)
 
-    /** Collects the active account's central NIP-17 inbox until the caller cancels. */
+    /** Incoming, decrypted messages eligible for system delivery, excluding muted senders. */
+    fun observeIncomingMessages(userId: String, since: Long): Flow<List<DirectMessage>>
+
+    /** Imports a live legacy NIP-04 event and updates the conversation's unread state. */
+    suspend fun receiveMessageEvent(userId: String, event: NostrEvent)
+
+    /** Collects the account's NIP-17 inbox until the caller cancels. */
     suspend fun collectNewMessages(userId: String)
 
     @Throws(
