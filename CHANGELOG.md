@@ -9,6 +9,8 @@ the LibreNostr/OUTKAST fork on top of the imported `3.5.25` baseline.
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-12
+
 ### Added
 
 - **Choose which notifications Android receives.** Settings → Notifications now exposes separate
