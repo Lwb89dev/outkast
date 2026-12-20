@@ -9,6 +9,27 @@ the LibreNostr/OUTKAST fork on top of the imported `3.5.25` baseline.
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-20
+
+### Added
+
+- **OUTKAST faces built-in emoji pack.** Ported all 132 original OUTKAST mascot expressions from
+  `outkast.app` (`outkast-faces`), bundled locally for instant offline rendering while publishing
+  standard NIP-30 `emoji` tags pointing to `https://outkast.app/emoji/outkast/`.
+- **Tabbed, searchable emoji picker for composer and reactions.** Organized emoji selection into
+  clear provider tabs — **Standard** (Unicode), **OUTKAST** (`OUTKAST faces` and `Legacy Ostrich`),
+  **Your packs** (saved/authored NIP-30 sets), and **Nostr** (live relay discovery with one-tap
+  pack installation) — with sub-pack filter pills and instant search across shortcodes, pack names,
+  and Italian/English keywords.
+
+### Fixed
+
+- Selecting a custom emoji from a discovered relay pack in the composer now registers its NIP-30
+  mapping immediately so the preview and published note carry the matching `emoji` tag even before
+  saving the pack to the account's emoji list.
+- Deduplicated discovered relay emoji packs by pack address (`30030:<pubkey>:<d>`) to avoid
+  duplicate entries when multiple relays return different versions of the same set.
+
 ## [2.11.0] - 2026-12-12
 
 ### Added

@@ -1,7 +1,5 @@
-**Choose which notifications Android shows you.** Settings → Notifications now has separate switches for **Likes, Comments, Zaps, Direct Messages and New Followers**, plus Reposts, Mentions and Wallet Transactions. Each choice is saved immediately and per account.
+**OUTKAST faces on Android.** All 132 original OUTKAST mascot expressions from `outkast.app` are now built into the app for instant offline rendering, while publishing standard NIP-30 `emoji` tags so other Nostr clients draw them too.
 
-**Notifications now actually reach Android.** Enabled notifications used to fill the in-app inbox without ever showing up in the system tray. OUTKAST now listens to your relays in the background, with no push server or Google services, and keeps an ongoing "notifications are active" notification while it does. Turn the master switch off to stop it. For prompt delivery with the screen off, allow OUTKAST to run without battery restrictions (Settings → Notifications offers the shortcut).
+**Ordered, tabbed emoji picker with search.** Both the note composer and the post reaction picker now share a unified tabbed picker organized by source: **Standard** (Unicode), **OUTKAST** (`OUTKAST faces` + `Legacy Ostrich`), **Your packs** (saved/authored NIP-30 packs), and **Nostr** (discover and add relay packs directly from the picker), with sub-pack filter chips and instant keyword search.
 
-Direct messages (NIP-17 and NIP-04) are delivered too, and their text stays hidden on the lock screen.
-
-See the [changelog](https://github.com/Lwb89dev/outkast/blob/v2.11.0/CHANGELOG.md) for the full list of fixes.
+See the [changelog](https://github.com/Lwb89dev/outkast/blob/v2.12.0/CHANGELOG.md) for full details.
