@@ -331,8 +331,16 @@ fun NoteEditorScreen(
                         showGifPicker = false
                     },
                     onDismiss = { showEmojiPicker = false },
-                    onEmojiSelected = { emoji ->
-                        eventPublisher(UiEvent.UpdateContent(state.content.withShortcodeInserted(emoji.shortcode)))
+                    onUnicodeEmojiSelected = { emoji ->
+                        eventPublisher(UiEvent.UpdateContent(state.content.withTextInserted(emoji)))
+                    },
+                    onCustomEmojiSelected = { emoji ->
+                        eventPublisher(
+                            UiEvent.InsertCustomEmoji(
+                                emoji = emoji,
+                                content = state.content.withShortcodeInserted(emoji.shortcode),
+                            ),
+                        )
                     },
                     onManagePacks = {
                         showEmojiPicker = false
@@ -513,7 +521,8 @@ private fun NoteEditorBox(
                 EmojiPickerInlineContent(
                     viewModel = emojiPanel.viewModel,
                     onDismiss = emojiPanel.onDismiss,
-                    onEmojiSelected = emojiPanel.onEmojiSelected,
+                    onUnicodeEmojiSelected = emojiPanel.onUnicodeEmojiSelected,
+                    onCustomEmojiSelected = emojiPanel.onCustomEmojiSelected,
                     onManagePacks = emojiPanel.onManagePacks,
                 )
             }
@@ -1260,9 +1269,21 @@ private data class EmojiPanelState(
     val viewModel: EmojiPickerViewModel?,
     val onToggle: () -> Unit,
     val onDismiss: () -> Unit,
-    val onEmojiSelected: (CustomEmoji) -> Unit,
+    val onUnicodeEmojiSelected: (String) -> Unit,
+    val onCustomEmojiSelected: (CustomEmoji) -> Unit,
     val onManagePacks: () -> Unit,
 )
+
+private fun TextFieldValue.withTextInserted(inserted: String): TextFieldValue {
+    val start = selection.min
+    val end = selection.max
+    val before = text.substring(0, start)
+    val after = text.substring(end)
+    return copy(
+        text = before + inserted + after,
+        selection = TextRange(start + inserted.length),
+    )
+}
 
 /**
  * Writes `:shortcode:` where the cursor is (replacing any selection), with a space on either side

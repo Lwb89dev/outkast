@@ -9,6 +9,7 @@ import net.primal.android.core.errors.UiError
 import net.primal.android.drawer.multiaccount.model.UserAccountUi
 import net.primal.android.editor.domain.NoteAttachment
 import net.primal.android.editor.domain.NoteTaggedUser
+import net.primal.android.emoji.model.CustomEmoji
 import net.primal.android.gifpicker.domain.GifItem
 import net.primal.android.notes.feed.model.FeedPostUi
 import net.primal.android.notes.feed.model.PollType
@@ -87,6 +88,7 @@ interface NoteEditorContract {
         data class TagUser(val taggedUser: NoteTaggedUser) : UiEvent()
         data class SelectAccount(val accountId: String) : UiEvent()
         data class InsertGif(val gif: GifItem) : UiEvent()
+        data class InsertCustomEmoji(val emoji: CustomEmoji, val content: TextFieldValue) : UiEvent()
         data class RemoveGif(val gifId: UUID) : UiEvent()
         data object DismissError : UiEvent()
         data object TogglePollMode : UiEvent()

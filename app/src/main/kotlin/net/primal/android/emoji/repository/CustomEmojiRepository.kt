@@ -123,6 +123,7 @@ class CustomEmojiRepository @Inject constructor(
         return queryPacks(filter)
             .filter { it.emojis.isNotEmpty() }
             .sortedByDescending { it.createdAt }
+            .distinctBy { it.address }
     }
 
     /** The pack an `naddr` points at, or null if no relay has it. */

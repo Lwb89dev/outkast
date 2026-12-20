@@ -140,6 +140,7 @@ class NoteEditorViewModel @AssistedInject constructor(
     private fun sendEffect(effect: SideEffect) = viewModelScope.launch { _effect.send(effect) }
 
     private val attachmentUploads = mutableMapOf<UUID, UploadJob>()
+    private var pickedCustomEmojis: Map<String, String> = emptyMap()
 
     init {
         handleArgs()
@@ -152,7 +153,7 @@ class NoteEditorViewModel @AssistedInject constructor(
     private fun observeCustomEmojis() =
         viewModelScope.launch {
             customEmojiRepository.library.collect { library ->
-                setState { copy(availableCustomEmojis = library.availableEmojis) }
+                setState { copy(availableCustomEmojis = library.availableEmojis + pickedCustomEmojis) }
             }
         }
 
@@ -335,6 +336,16 @@ class NoteEditorViewModel @AssistedInject constructor(
                     }
 
                     is UiEvent.InsertGif -> attachGif(event.gif)
+                    is UiEvent.InsertCustomEmoji -> {
+                        val added = event.emoji.shortcode to event.emoji.url
+                        pickedCustomEmojis = pickedCustomEmojis + added
+                        setState {
+                            copy(
+                                content = event.content,
+                                availableCustomEmojis = availableCustomEmojis + added,
+                            )
+                        }
+                    }
                     is UiEvent.RemoveGif -> setState {
                         copy(attachedGifs = attachedGifs.filter { it.id != event.gifId })
                     }

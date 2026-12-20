@@ -28,7 +28,7 @@ fun CustomEmojiImage(
     modifier: Modifier = Modifier,
 ) {
     PrimalAsyncImage(
-        model = BuiltInEmojiPacks.localDrawableFor(url) ?: url,
+        model = BuiltInEmojiPacks.localModelFor(url) ?: url,
         contentDescription = ":$shortcode:",
         contentScale = ContentScale.Fit,
         placeholderColor = Color.Transparent,

@@ -25,21 +25,61 @@ object BuiltInEmojiPacks {
         val shortcode: String,
         val fileName: String,
         @DrawableRes val drawable: Int,
+        val keywords: String,
     ) {
         val url: String get() = "$OSTRICH_PACK_BASE_URL/$fileName"
     }
 
     // Same names and files as assets/emoji/librenostr-ostrich-pack/manifest.json.
     private val ostrichEmojis = listOf(
-        BuiltInEmoji("ostrich_happy", "ostrich-happy.png", R.drawable.librenostr_ostrich_happy),
-        BuiltInEmoji("ostrich_love", "ostrich-love.png", R.drawable.librenostr_ostrich_love),
-        BuiltInEmoji("ostrich_shocked", "ostrich-shocked.png", R.drawable.librenostr_ostrich_shocked),
-        BuiltInEmoji("ostrich_thinking", "ostrich-thinking.png", R.drawable.librenostr_ostrich_thinking),
-        BuiltInEmoji("ostrich_sleepy", "ostrich-sleepy.png", R.drawable.librenostr_ostrich_sleepy),
-        BuiltInEmoji("ostrich_zap", "ostrich-zap.png", R.drawable.librenostr_ostrich_zap),
+        BuiltInEmoji(
+            shortcode = "ostrich_happy",
+            fileName = "ostrich-happy.png",
+            drawable = R.drawable.librenostr_ostrich_happy,
+            keywords = "happy smile grin ostrich",
+        ),
+        BuiltInEmoji(
+            shortcode = "ostrich_love",
+            fileName = "ostrich-love.png",
+            drawable = R.drawable.librenostr_ostrich_love,
+            keywords = "love heart ostrich",
+        ),
+        BuiltInEmoji(
+            shortcode = "ostrich_shocked",
+            fileName = "ostrich-shocked.png",
+            drawable = R.drawable.librenostr_ostrich_shocked,
+            keywords = "shocked surprised wow ostrich",
+        ),
+        BuiltInEmoji(
+            shortcode = "ostrich_thinking",
+            fileName = "ostrich-thinking.png",
+            drawable = R.drawable.librenostr_ostrich_thinking,
+            keywords = "thinking hmm ostrich",
+        ),
+        BuiltInEmoji(
+            shortcode = "ostrich_sleepy",
+            fileName = "ostrich-sleepy.png",
+            drawable = R.drawable.librenostr_ostrich_sleepy,
+            keywords = "sleepy tired zzz ostrich",
+        ),
+        BuiltInEmoji(
+            shortcode = "ostrich_zap",
+            fileName = "ostrich-zap.png",
+            drawable = R.drawable.librenostr_ostrich_zap,
+            keywords = "zap lightning bitcoin bolt ostrich",
+        ),
     )
 
     private val drawablesByUrl: Map<String, Int> = ostrichEmojis.associate { it.url to it.drawable }
+    private val ostrichKeywordsByUrl: Map<String, String> = ostrichEmojis.associate { it.url to it.keywords }
+
+    val outkastFacesPack = EmojiPack(
+        ownerPubkey = "",
+        identifier = OutkastFacesCatalog.PACK_IDENTIFIER,
+        title = OutkastFacesCatalog.PACK_TITLE,
+        emojis = OutkastFacesCatalog.emojis,
+        isBuiltIn = true,
+    )
 
     val ostrichPack = EmojiPack(
         ownerPubkey = "",
@@ -49,13 +89,25 @@ object BuiltInEmojiPacks {
         isBuiltIn = true,
     )
 
-    val all: List<EmojiPack> = listOf(ostrichPack)
+    val all: List<EmojiPack> = listOf(outkastFacesPack, ostrichPack)
 
     /**
-     * The bundled image for a built-in emoji's public URL, or null for any other URL. Matched on
-     * the exact URL, not the shortcode: someone else's `:ostrich_happy:` pointing elsewhere is their
-     * image, and must be drawn as such.
+     * The bundled drawable resource for a built-in emoji's public URL, or null for any other URL.
+     * Matched on the exact URL, not the shortcode: someone else's `:ostrich_happy:` pointing
+     * elsewhere is their image, and must be drawn as such.
      */
     @DrawableRes
     fun localDrawableFor(url: String): Int? = drawablesByUrl[url]
+
+    /**
+     * The Coil image model for a built-in emoji's public URL — either a bundled drawable resource
+     * or an `android_asset` URI — or null for any non-bundled URL.
+     */
+    fun localModelFor(url: String): Any? = drawablesByUrl[url] ?: OutkastFacesCatalog.localAssetUriFor(url)
+
+    /** Extra search keywords (Unicode name, matching glyph, synonyms) for a built-in emoji. */
+    fun searchMetadataFor(emoji: CustomEmoji): String =
+        OutkastFacesCatalog.searchTextFor(emoji.url)
+            ?: ostrichKeywordsByUrl[emoji.url]
+            ?: ""
 }

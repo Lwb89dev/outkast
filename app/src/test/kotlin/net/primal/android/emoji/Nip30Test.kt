@@ -112,8 +112,27 @@ class Nip30Test {
     fun builtInPack_mapsItsPublicUrlsToBundledDrawables() {
         BuiltInEmojiPacks.ostrichPack.emojis.forEach { emoji ->
             (BuiltInEmojiPacks.localDrawableFor(emoji.url) != null) shouldBe true
+            (BuiltInEmojiPacks.localModelFor(emoji.url) != null) shouldBe true
         }
         BuiltInEmojiPacks.localDrawableFor("https://example.com/ostrich-happy.png") shouldBe null
+        BuiltInEmojiPacks.localModelFor("https://example.com/ostrich-happy.png") shouldBe null
+    }
+
+    @Test
+    fun outkastFacesPack_containsAll132ExpressionsWithValidShortcodesAndAssetModels() {
+        val pack = BuiltInEmojiPacks.outkastFacesPack
+        pack.identifier shouldBe "outkast-faces"
+        pack.title shouldBe "OUTKAST faces"
+        pack.isBuiltIn shouldBe true
+        pack.emojis.size shouldBe 132
+        pack.emojis.map { it.shortcode }.distinct().size shouldBe 132
+
+        pack.emojis.forEach { emoji ->
+            Nip30.isValidShortcode(emoji.shortcode) shouldBe true
+            emoji.url.startsWith("https://outkast.app/emoji/outkast/") shouldBe true
+            val model = BuiltInEmojiPacks.localModelFor(emoji.url) as? String
+            model?.startsWith("file:///android_asset/emoji/outkast/") shouldBe true
+        }
     }
 
     @Test
