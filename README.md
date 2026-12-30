@@ -165,6 +165,29 @@ sha256sum -c SHA256SUMS.txt
 apksigner verify --print-certs outkast-<version>-arm64-v8a.apk
 ```
 
+### Publishing to Zapstore
+
+Run the manual **Publish latest release to Zapstore** workflow, which resolves the release tag
+and includes its exact source commit in the APK asset event. For a local publication, use the
+same release filter and commit explicitly:
+
+```bash
+tag=v2.11.0
+git fetch --no-tags origin "refs/tags/$tag"
+source_commit=$(git rev-parse 'FETCH_HEAD^{commit}')
+release_filter="^${tag//./\\.}$"
+zsp check --release-filter "$release_filter" zapstore.yaml
+zsp publish --quiet --release-filter "$release_filter" --commit "$source_commit" zapstore.yaml
+```
+
+To repair a missing source commit on an existing publication, enable the workflow's
+`overwrite-release` input, or add `--overwrite-release` to the local publish command. This
+republishes metadata for the existing GitHub APK; it does not rebuild or replace that APK.
+`zsp check` verifies APK identity and publishing authorization, not a rebuild from source.
+If the catalog retains an old **Differs from source** report after correcting the source commit,
+its operator must force re-enrichment of `com.librenostr.android`; publishing the same APK
+again can reuse the cached report.
+
 ## Documentation
 
 | File | Description |

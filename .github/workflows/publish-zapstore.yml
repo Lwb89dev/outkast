@@ -3,6 +3,11 @@ name: "Manual: Publish latest release to Zapstore"
 on:
   workflow_dispatch:
     inputs:
+      overwrite-release:
+        description: "Repair metadata for the already published version (keeps the existing APK)"
+        type: boolean
+        required: false
+        default: false
       zsp-version:
         description: "zsp version to be used to publish the event"
         required: true
@@ -37,11 +42,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SIGN_WITH: ${{ secrets.ZAPSTORE_SIGN_WITH }}
+          OVERWRITE_RELEASE: ${{ inputs.overwrite-release }}
         run: |
+          set -euo pipefail
           tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           git fetch --no-tags origin "refs/tags/$tag"
           source_commit=$(git rev-parse 'FETCH_HEAD^{commit}')
           release_filter="^${tag//./\\.}$"
+          publish_args=()
+          if [[ "$OVERWRITE_RELEASE" == 'true' ]]; then
+            publish_args+=(--overwrite-release)
+          fi
           zsp check --release-filter "$release_filter" zapstore.yaml
-          zsp publish --quiet --release-filter "$release_filter" --commit "$source_commit" zapstore.yaml
+          zsp publish --quiet --release-filter "$release_filter" --commit "$source_commit" "${publish_args[@]}" zapstore.yaml
