@@ -9,6 +9,19 @@ the LibreNostr/OUTKAST fork on top of the imported `3.5.25` baseline.
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-30
+
+### Added
+
+- **Hide likely spam (Settings → Web of Trust, off by default).** Replies from accounts outside your
+  network that write like spammers are hidden in threads and article comments, with a button to show
+  them, and raise no notification. The decision is made on the phone by the MIT-licensed
+  [nspam](https://huggingface.co/barrydeen/nspam) model from replies already stored: nothing is
+  fetched or sent. "Not spam" in a note's menu exempts its author. The model and the
+  [wisp](https://github.com/barrydeen/wisp) code that runs it are vendored unmodified and updated with
+  `tools/nspam/sync.py`. The option is not offered on old Android versions, such as Android 8, that
+  cannot run the classifier.
+
 ## [2.12.0] - 2026-12-20
 
 ### Added
