@@ -116,6 +116,7 @@ fun FeedNoteCard(
     showNoteStatCounts: Boolean = true,
     couldAutoPlay: Boolean = false,
     noteCallbacks: NoteCallbacks = NoteCallbacks(),
+    onNotSpamClick: (() -> Unit)? = null,
     onNoteDeleted: (() -> Unit)? = null,
     onUiError: ((UiError) -> Unit)? = null,
     contentFooter: @Composable () -> Unit = {},
@@ -162,6 +163,7 @@ fun FeedNoteCard(
         noteOptionsMenuEnabled = noteOptionsMenuEnabled,
         couldAutoPlay = couldAutoPlay,
         noteCallbacks = noteCallbacks,
+        onNotSpamClick = onNotSpamClick,
         contentFooter = contentFooter,
     )
 }
@@ -191,6 +193,7 @@ private fun FeedNoteCard(
     showNoteStatCounts: Boolean = true,
     couldAutoPlay: Boolean = false,
     noteCallbacks: NoteCallbacks = NoteCallbacks(),
+    onNotSpamClick: (() -> Unit)? = null,
     contentFooter: @Composable () -> Unit = {},
 ) {
     val zappingState = LocalZappingState.current
@@ -317,6 +320,7 @@ private fun FeedNoteCard(
                         onBookmarkClick = {
                             eventPublisher(UiEvent.BookmarkAction(noteId = data.postId))
                         },
+                        onNotSpamClick = onNotSpamClick,
                         onMuteUserClick = {
                             eventPublisher(UiEvent.MuteUserAction(userId = data.authorId))
                         },

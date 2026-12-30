@@ -145,7 +145,7 @@ import net.primal.shared.data.local.serialization.ListsTypeConverters
         WotNetworkStateData::class,
         WotQualifiedPubkeyData::class,
     ],
-    version = 10,
+    version = 11,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -156,6 +156,7 @@ import net.primal.shared.data.local.serialization.ListsTypeConverters
         AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9),
         AutoMigration(from = 9, to = 10, spec = ProfileFollowerTablesRemoved::class),
+        AutoMigration(from = 10, to = 11),
     ],
     exportSchema = true,
 )

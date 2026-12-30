@@ -1423,6 +1423,14 @@
     </plurals>
     <string name="hidden_replies_show">Mostra</string>
     <string name="settings_zaps_preselected_description">Quando fai uno zap sono preselezionati l’importo e il messaggio predefiniti. Qui sotto imposti i tuoi preset:</string>
+    <string name="feed_context_not_spam">Non è spam</string>
+    <string name="settings_spam_title">Nascondi probabile spam</string>
+    <string name="settings_spam_description">Nasconde le risposte di chi è fuori dalla tua rete e scrive come uno spammer, con un pulsante per mostrarle. Non generano nemmeno notifiche. Decide un piccolo modello sul telefono in base alle risposte già scaricate: nessun dato viene inviato. Può sbagliare: mostra le risposte e scegli “Non è spam” nel menu della nota.</string>
+    <plurals name="settings_spam_exceptions">
+        <item quantity="one">%d account segnato come non spam</item>
+        <item quantity="other">%d account segnati come non spam</item>
+    </plurals>
+    <string name="settings_spam_exceptions_clear">Azzera</string>
     <string name="settings_wot_hide_strangers_title">Nascondi risposte e menzioni degli sconosciuti</string>
     <string name="settings_wot_hide_strangers_description">Risposte, citazioni e menzioni di chi è fuori dalla tua rete non generano notifiche. Sotto note e articoli restano nascoste, con un pulsante per mostrarle.</string>
     <string name="settings_wot_width_title">Chi fa parte della tua rete</string>

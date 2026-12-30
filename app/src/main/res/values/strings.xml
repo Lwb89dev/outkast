@@ -1529,6 +1529,14 @@
     </plurals>
     <string name="hidden_replies_show">Show</string>
     <string name="settings_zaps_preselected_description">The default amount and message are preselected when you zap. Set your custom presets below:</string>
+    <string name="feed_context_not_spam">Not spam</string>
+    <string name="settings_spam_title">Hide likely spam</string>
+    <string name="settings_spam_description">Hides replies from accounts outside your network that write like spammers, with a button to show them. They raise no notification either. A small model on your phone decides from replies already downloaded, so nothing is sent anywhere. It can be wrong: show the replies, then choose “Not spam” in the note\'s menu.</string>
+    <plurals name="settings_spam_exceptions">
+        <item quantity="one">%d account marked as not spam</item>
+        <item quantity="other">%d accounts marked as not spam</item>
+    </plurals>
+    <string name="settings_spam_exceptions_clear">Clear</string>
     <string name="settings_wot_hide_strangers_title">Hide strangers\' replies and mentions</string>
     <string name="settings_wot_hide_strangers_description">Replies, quotes and mentions from outside your network raise no notification. Under notes and articles they are hidden, with a button to show them.</string>
     <string name="settings_wot_width_title">Who is in your network</string>

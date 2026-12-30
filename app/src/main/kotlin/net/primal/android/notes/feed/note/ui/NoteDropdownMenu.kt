@@ -25,6 +25,7 @@ import net.primal.android.core.compose.dropdown.DropdownPrimalMenu
 import net.primal.android.core.compose.dropdown.DropdownPrimalMenuItem
 import net.primal.android.core.compose.icons.PrimalIcon as Icon
 import net.primal.android.core.compose.icons.PrimalIcons
+import net.primal.android.core.compose.icons.primaliconpack.Check
 import net.primal.android.core.compose.icons.primaliconpack.ContextAddBookmark
 import net.primal.android.core.compose.icons.primaliconpack.ContextCopyNoteId
 import net.primal.android.core.compose.icons.primaliconpack.ContextCopyNoteLink
@@ -64,6 +65,8 @@ fun NoteDropdownMenuIcon(
     noteGraphicsLayer: GraphicsLayer,
     enabled: Boolean = true,
     onBookmarkClick: (() -> Unit)? = null,
+    /** Present only where the author was taken for a spammer. */
+    onNotSpamClick: (() -> Unit)? = null,
     onMuteUserClick: (() -> Unit)? = null,
     onMuteThreadClick: (() -> Unit)? = null,
     onUnmuteThreadClick: (() -> Unit)? = null,
@@ -208,6 +211,16 @@ fun NoteDropdownMenuIcon(
                     }
                 },
             )
+            if (onNotSpamClick != null) {
+                DropdownPrimalMenuItem(
+                    trailingIconVector = PrimalIcons.Check,
+                    text = stringResource(id = R.string.feed_context_not_spam),
+                    onClick = {
+                        onNotSpamClick()
+                        menuVisible = false
+                    },
+                )
+            }
             if (!isNoteAuthor) {
                 DropdownPrimalMenuItem(
                     trailingIconVector = PrimalIcons.ContextMuteUser,

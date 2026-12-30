@@ -1,10 +1,11 @@
 package net.primal.data.local.dao.notes
 
 import androidx.room3.Entity
+import androidx.room3.Index
 import androidx.room3.PrimaryKey
 import kotlinx.serialization.json.JsonArray
 
-@Entity
+@Entity(indices = [Index(value = ["authorId", "createdAt"])])
 data class PostData(
     @PrimaryKey
     val postId: String,

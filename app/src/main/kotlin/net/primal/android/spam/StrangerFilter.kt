@@ -12,34 +12,62 @@ import net.primal.domain.notifications.NotificationType
  * follows, its network and itself are always shown.
  *
  * @param minimumBits the proof of work that lets a stranger's post through ([provenWork]), for the
- *   many apps that never mine; null when no amount of work does, because only the network is wanted.
+ *   many apps that never mine; null when work is not asked for.
+ * @param spamJudge hides the replies of strangers it recognises as spammers, except [notSpam].
+ *
+ * With neither, only the network is wanted: every stranger is hidden.
  */
 data class StrangerFilter(
     val following: Set<String>,
     val network: Set<String> = emptySet(),
     val minimumBits: Int? = null,
+    val spamJudge: SpamJudge? = null,
+    val notSpam: Set<String> = emptySet(),
 ) {
+    private val networkOnly get() = minimumBits == null && spamJudge == null
 
     /** @param rawEvent the event's JSON; under proof of work, a post that cannot be checked is shown. */
-    fun hides(authorId: String, rawEvent: String?, isPrivate: Boolean = false): Boolean =
+    suspend fun hides(
+        authorId: String,
+        rawEvent: String?,
+        isPrivate: Boolean = false,
+        isReply: Boolean = true,
+    ): Boolean =
         when {
             trusts(authorId) -> false
-            minimumBits == null -> true
+            networkOnly -> true
             // A private reply arrives gift wrapped: the work was on the wrap, none is left to check.
             isPrivate -> false
-            else -> rawEvent?.decodeFromJsonStringOrNull<NostrEvent>()?.let { workOf(it) < minimumBits } == true
+            else -> lacksWork(rawEvent) || (isReply && isLikelySpammer(authorId))
         }
 
+    /** Those of [authorIds] whose replies are hidden as likely spam, for the user to correct. */
+    suspend fun spammersAmong(authorIds: Collection<String>): Set<String> =
+        authorIds.toSet().filterTo(mutableSetOf()) { isLikelySpammer(it) }
+
+    private suspend fun isLikelySpammer(authorId: String): Boolean =
+        spamJudge != null && !trusts(authorId) && authorId !in notSpam && spamJudge.isSpammer(authorId)
+
+    private fun lacksWork(rawEvent: String?): Boolean =
+        minimumBits != null &&
+            rawEvent?.decodeFromJsonStringOrNull<NostrEvent>()?.let { workOf(it) < minimumBits } == true
+
     /** Only notifications about something a person wrote: a like or a zap is never hidden. */
-    fun hides(notification: Notification): Boolean {
+    suspend fun hides(notification: Notification): Boolean {
         if (notification.type !in WRITTEN_AT_THE_USER) return false
         // For these the notification is the other person's note, and their ids are the same.
         val note = notification.actionOnPost?.takeIf { it.eventId == notification.notificationId }
         return if (note != null) {
-            hides(authorId = note.author.authorId, rawEvent = note.rawNostrEvent, isPrivate = note.isPrivate)
+            hides(
+                authorId = note.author.authorId,
+                rawEvent = note.rawNostrEvent,
+                isPrivate = note.isPrivate,
+                isReply = notification.type in REPLIES,
+            )
         } else {
             val authorId = notification.actionUserId
-            minimumBits == null && authorId != null && !trusts(authorId)
+            authorId != null &&
+                hides(authorId = authorId, rawEvent = null, isReply = notification.type in REPLIES)
         }
     }
 
@@ -59,6 +87,14 @@ data class StrangerFilter(
             NotificationType.POST_YOUR_POST_WAS_MENTIONED_IN_WAS_REPLIED_TO,
             NotificationType.REPLY_TO_REPLY,
             NotificationType.YOUR_POST_WAS_PRIVATELY_REPLIED_TO,
+        )
+
+        /** The spam model only knows replies: a mention or a quote is not its to judge. */
+        val REPLIES = setOf(
+            NotificationType.YOUR_POST_WAS_REPLIED_TO,
+            NotificationType.POST_YOU_WERE_MENTIONED_IN_WAS_REPLIED_TO,
+            NotificationType.POST_YOUR_POST_WAS_MENTIONED_IN_WAS_REPLIED_TO,
+            NotificationType.REPLY_TO_REPLY,
         )
 
         const val MAX_VERIFIED = 2_000

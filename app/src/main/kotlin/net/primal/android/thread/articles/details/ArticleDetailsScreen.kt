@@ -883,6 +883,11 @@ private fun ArticleContentWithComments(
                     headerSingleLine = true,
                     showReplyTo = false,
                     noteCallbacks = noteCallbacks,
+                    onNotSpamClick = if (it.authorId in state.likelySpammers) {
+                        { detailsEventPublisher(UiEvent.MarkNotSpam(authorId = it.authorId)) }
+                    } else {
+                        null
+                    },
                     onUiError = onUiError,
                 )
                 PrimalDivider()

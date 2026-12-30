@@ -49,6 +49,9 @@ interface FeedRepository {
 
     suspend fun findPostsById(postId: String): FeedPost?
 
+    /** The newest replies [authorId] wrote to notes, among those already stored: no relay is asked. */
+    suspend fun findRecentReplies(authorId: String, limit: Int): List<AuthoredReply>
+
     fun observeConversation(userId: String, noteId: String): Flow<List<FeedPost>>
 
     suspend fun removeFeedSpec(userId: String, feedSpec: String)

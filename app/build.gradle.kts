@@ -269,6 +269,11 @@ android {
 
     sourceSets {
         findByName("main")?.java?.srcDirs(project.file("src/main/kotlin"))
+        // The spam classifier, kept as its author publishes it: see third_party/nspam/README.md.
+        named("main") {
+            kotlin.directories.add("../third_party/nspam/kotlin")
+            assets.directories.add("../third_party/nspam/assets")
+        }
     }
 
     dependenciesInfo {

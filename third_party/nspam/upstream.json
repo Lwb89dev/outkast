@@ -1,0 +1,23 @@
+{
+  "wisp_commit": "c1a1c8dab14759aa79163db91f0f68c1a1d61017",
+  "model_version": "v2.4",
+  "model_oids": {
+    "model.txt": "a92d46a7d71a9f78134b5addb04b68499d5aab0d",
+    "calibration.npz": "34248a2b0d4df311b340c27d20c9bd33322ad091",
+    "parity_fixtures.jsonl": "428d10995e19c2c4b93f81c9197f1ffd04744ad6"
+  },
+  "model_revision": "29f76c80010554f64ef385608b20aad50ea0498e",
+  "sha256": {
+    "LICENSE": "eadb1b125f23e3defa8ca73271936cd2cee23cd025f87aa276a0d3ccc5e99d29",
+    "assets/licenses/nspam.txt": "eadb1b125f23e3defa8ca73271936cd2cee23cd025f87aa276a0d3ccc5e99d29",
+    "assets/nspam/calibration.npz": "62653a59086ae153f70ca4efc15d6d89d2ea4658c6fae962fdc4c74172358c3b",
+    "assets/nspam/model.txt": "0c6e63604b78a668b8bd282d5bc5ad07e54331dd27a6c3f5c06113b8b2c84960",
+    "fixtures/parity_fixtures.jsonl": "315c99e3aab9136746659e2839d2e1089d0a6cc5c98b97436d7b1d50f8dab725",
+    "kotlin/com/wisp/app/ml/LightGbmModel.kt": "8016a60ca289ae34a01bfa817d6e99a080a35e7d0576cdbffe9e1b5cf95d3257",
+    "kotlin/com/wisp/app/ml/MurmurHash3.kt": "fcaed7b0881334f04eb4ae00f032cc8509ff03eeaf22c5d16deeb4ccf2e9eef4",
+    "kotlin/com/wisp/app/ml/NSpamClassifier.kt": "3e73175ff174335373bfea00b3fc8143a38b7673416f321ded41bfa856786339",
+    "kotlin/com/wisp/app/ml/NSpamFeatures.kt": "4e0e1c0c962e5164c65558449d2b3f0f5d269a905c6b152dc1c50dfd1dbf970f",
+    "kotlin/com/wisp/app/ml/NSpamPreprocessor.kt": "442d3952dfe5d23433d12e940de8c32b7e8b10c8f0d92ecacfa49c3211368c89",
+    "kotlin/com/wisp/app/ml/NSpamWeights.kt": "deff0e38c3c53627b7dbdcc72623e3cd01af25fa61a3cb7f6464d568d9f8bcf7"
+  }
+}

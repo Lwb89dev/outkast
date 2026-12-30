@@ -13,7 +13,7 @@ import net.primal.domain.nostr.NostrEventKind
 
 /**
  * One account's NIP-13 choices. Sending: which of its events get mined, and how hard. Receiving:
- * whether strangers are hidden, either all of them or those whose post lacks proof of work.
+ * whether strangers are hidden: all of them, those whose post lacks proof of work, or likely spammers.
  */
 @Serializable
 data class PowSettings(
@@ -29,6 +29,10 @@ data class PowSettings(
     val networkOnly: Boolean = false,
     /** How many of the account's follows must follow somebody for them to be in that network. */
     val networkMinFollowers: Int = DEFAULT_NETWORK_MIN_FOLLOWERS,
+    /** Hide the replies of strangers who write like spammers. */
+    val spamFilter: Boolean = false,
+    /** Authors the user said are not spammers, whatever the classifier thinks. */
+    val notSpam: Set<String> = emptySet(),
 ) {
     /**
      * The difficulty an outgoing event of this [kind] is mined to, 0 for none. Only the kinds

@@ -12,6 +12,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
@@ -107,6 +108,10 @@ private fun WebOfTrustSettingsContent(
             },
         )
 
+        if (state.spamFilterSupported) {
+            HideSpamSection(state = state, eventPublisher = eventPublisher)
+        }
+
         HideStrangersSection(state = state, eventPublisher = eventPublisher)
 
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -122,6 +127,39 @@ private fun WebOfTrustSettingsContent(
                 onClick = { eventPublisher(WebOfTrustSettingsContract.UiEvent.RefreshNetworkClick) },
             ) {
                 Text(text = stringResource(id = R.string.settings_wot_refresh_button))
+            }
+        }
+    }
+}
+
+@Composable
+private fun HideSpamSection(
+    state: WebOfTrustSettingsContract.UiState,
+    eventPublisher: (WebOfTrustSettingsContract.UiEvent) -> Unit,
+) {
+    val toggle = { eventPublisher(WebOfTrustSettingsContract.UiEvent.ToggleHideSpam(enabled = !state.hideSpam)) }
+    SettingsItem(
+        headlineText = stringResource(id = R.string.settings_spam_title),
+        supportText = stringResource(id = R.string.settings_spam_description),
+        leadingIcon = PrimalIcons.MuteUser,
+        trailingContent = { PrimalSwitch(checked = state.hideSpam, onCheckedChange = { toggle() }) },
+        onClick = toggle,
+    )
+    if (state.notSpamCount > 0) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = pluralStringResource(R.plurals.settings_spam_exceptions, state.notSpamCount, state.notSpamCount),
+                style = AppTheme.typography.bodySmall,
+                color = AppTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(onClick = { eventPublisher(WebOfTrustSettingsContract.UiEvent.ForgetNotSpamClick) }) {
+                Text(text = stringResource(id = R.string.settings_spam_exceptions_clear))
             }
         }
     }

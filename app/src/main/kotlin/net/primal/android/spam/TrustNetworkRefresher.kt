@@ -33,7 +33,7 @@ class TrustNetworkRefresher @Inject constructor(
     fun refreshIfStale(userId: String) {
         scope.launch {
             val settings = settingsStore.get(userId)
-            if (!settings.networkOnly && !settings.filter) return@launch
+            if (!settings.networkOnly && !settings.filter && !settings.spamFilter) return@launch
             val computedAt = webOfTrustRepository.observeComputedAt(userId).first()
             val age = Clock.System.now().epochSeconds - computedAt
             if (age > MAX_AGE.inWholeSeconds) compute()

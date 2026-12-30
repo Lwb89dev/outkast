@@ -63,6 +63,7 @@ import net.primal.domain.nostr.isComment
 import net.primal.domain.nostr.relay.RelayEventQuerier
 import net.primal.domain.nostr.relay.RelayEventSubscriber
 import net.primal.domain.nostr.relay.RelayFilter
+import net.primal.domain.posts.AuthoredReply
 import net.primal.domain.posts.FeedPageSnapshot
 import net.primal.domain.posts.FeedPost as FeedPostDO
 import net.primal.domain.posts.FeedPostAuthor
@@ -524,6 +525,13 @@ internal class FeedRepositoryImpl(
                 .firstOrNull { it.uri == uri }
                 ?.takeIf { it.type != EventUriNostrType.Unsupported }
                 ?.asDO()
+        }
+
+    override suspend fun findRecentReplies(authorId: String, limit: Int): List<AuthoredReply> =
+        withContext(dispatcherProvider.io()) {
+            database.posts().findRecentReplies(authorId = authorId, limit = limit).map {
+                AuthoredReply(postId = it.postId, content = it.content, tags = it.tags, createdAt = it.createdAt)
+            }
         }
 
     override fun observeConversation(userId: String, noteId: String): Flow<List<FeedPostDO>> {

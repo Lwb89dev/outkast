@@ -457,6 +457,7 @@ private fun ThreadConversationLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = state,
                 onShowHiddenReplies = { eventPublisher(ThreadContract.UiEvent.ShowHiddenReplies) },
+                onNotSpamClick = { eventPublisher(ThreadContract.UiEvent.MarkNotSpam(authorId = it)) },
                 noteCallbacks = noteCallbacks,
                 onRootPostDeleted = onRootPostDeleted,
                 articleEventPublisher = articleEventPublisher,
@@ -472,6 +473,7 @@ private fun ThreadLazyColumn(
     modifier: Modifier,
     state: ThreadContract.UiState,
     onShowHiddenReplies: () -> Unit,
+    onNotSpamClick: (authorId: String) -> Unit,
     noteCallbacks: NoteCallbacks,
     onRootPostDeleted: () -> Unit,
     articleEventPublisher: (ArticleContract.UiEvent) -> Unit,
@@ -590,6 +592,11 @@ private fun ThreadLazyColumn(
                     showNoteStatCounts = index != state.highlightPostIndex,
                     couldAutoPlay = true,
                     noteCallbacks = replyNoteCallbacks,
+                    onNotSpamClick = if (item.authorId in state.likelySpammers) {
+                        { onNotSpamClick(item.authorId) }
+                    } else {
+                        null
+                    },
                     onNoteDeleted = {
                         if (!isReply) {
                             onRootPostDeleted()

@@ -33,13 +33,15 @@ subprojects {
 
         tasks.withType<KtLintCheckTask>().configureEach {
             exclude {
-                it.file.invariantSeparatorsPath.contains("/build/generated/ksp/")
+                it.file.invariantSeparatorsPath.contains("/third_party/") ||
+                    it.file.invariantSeparatorsPath.contains("/build/generated/ksp/")
             }
         }
 
         tasks.withType<KtLintFormatTask>().configureEach {
             exclude {
-                it.file.invariantSeparatorsPath.contains("/build/generated/ksp/")
+                it.file.invariantSeparatorsPath.contains("/third_party/") ||
+                    it.file.invariantSeparatorsPath.contains("/build/generated/ksp/")
             }
         }
         configure<KtlintExtension> {
@@ -49,7 +51,9 @@ subprojects {
 
             filter {
                 exclude {
-                    it.file.invariantSeparatorsPath.contains("/build/generated/ksp/")
+                    // Vendored code stays as its author wrote it.
+                    it.file.invariantSeparatorsPath.contains("/third_party/") ||
+                        it.file.invariantSeparatorsPath.contains("/build/generated/ksp/")
                 }
             }
         }
@@ -70,6 +74,7 @@ subprojects {
 
             tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
                 exclude { it.file.invariantSeparatorsPath.contains("/build/generated/") }
+                exclude { it.file.invariantSeparatorsPath.contains("/third_party/") }
                 // Gradle's task-input validator inspects detekt's source roots
                 // statically and flags an undeclared read from KSP output dirs.
                 // Establish ordering even though the file-filter above excludes them.
@@ -89,6 +94,7 @@ subprojects {
 
             tasks.withType<io.gitlab.arturbosch.detekt.DetektCreateBaselineTask>().configureEach {
                 exclude { it.file.invariantSeparatorsPath.contains("/build/generated/") }
+                exclude { it.file.invariantSeparatorsPath.contains("/third_party/") }
                 mustRunAfter(tasks.matching { it.name.startsWith("ksp") })
                 if (isKmpModule && name != "detektBaseline") {
                     val sourceSet = name.removePrefix("detektBaseline").replaceFirstChar { it.lowercase() }

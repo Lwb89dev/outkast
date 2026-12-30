@@ -22,6 +22,16 @@ interface PostDao {
 
     suspend fun findPosts(postIds: List<String>): List<PostData> = postIds.chunkedQuery { _findPosts(it) }
 
+    /** What an author has recently answered to other notes, newest first. */
+    @Query(
+        """
+        SELECT postId, content, tags, createdAt FROM PostData
+        WHERE authorId = :authorId AND kind = 1 AND replyToPostId IS NOT NULL
+        ORDER BY createdAt DESC LIMIT :limit
+        """,
+    )
+    suspend fun findRecentReplies(authorId: String, limit: Int): List<RecentReply>
+
     @Query("DELETE FROM PostData WHERE postId = :postId")
     suspend fun deletePostById(postId: String)
 

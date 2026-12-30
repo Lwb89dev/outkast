@@ -160,6 +160,10 @@ class ArticleDetailsViewModel @Inject constructor(
 
                     UiEvent.RequestResolveNaddr -> resolveNaddrAndInit()
                     UiEvent.ShowHiddenComments -> showHiddenComments.value = true
+                    is UiEvent.MarkNotSpam -> strangerFilters.markNotSpam(
+                        userId = activeAccountStore.activeUserId(),
+                        authorId = it.authorId,
+                    )
                 }
             }
         }
@@ -259,10 +263,13 @@ class ArticleDetailsViewModel @Inject constructor(
                 } else {
                     all.filterNot { filter.hides(it.authorId, it.rawNostrEventJson, it.isPrivate) }
                 }
-                visible to all.size - visible.size
+                val likelySpammers = filter.takeIf { showHidden }?.spammersAmong(all.map { it.authorId }).orEmpty()
+                Triple(visible, all.size - visible.size, likelySpammers)
             }
                 .flowOn(dispatcherProvider.io())
-                .collect { (visible, hidden) -> setState { copy(comments = visible, hiddenComments = hidden) } }
+                .collect { (visible, hidden, likelySpammers) ->
+                    setState { copy(comments = visible, hiddenComments = hidden, likelySpammers = likelySpammers) }
+                }
         }
 
     private fun observeActiveAccount() =

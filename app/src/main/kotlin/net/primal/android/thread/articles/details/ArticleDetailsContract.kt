@@ -20,6 +20,8 @@ interface ArticleDetailsContract {
         val topZaps: List<EventZapUiModel> = emptyList(),
         val comments: List<FeedPostUi> = emptyList(),
         val hiddenComments: Int = 0,
+        /** Once hidden comments are shown: whose were hidden as likely spam, and can be corrected. */
+        val likelySpammers: Set<String> = emptySet(),
         val selectedHighlight: JoinedHighlightsUi? = null,
         val isHighlighted: Boolean = false,
         val error: UiError? = null,
@@ -37,6 +39,7 @@ interface ArticleDetailsContract {
     sealed class UiEvent {
         data object RequestResolveNaddr : UiEvent()
         data object ShowHiddenComments : UiEvent()
+        data class MarkNotSpam(val authorId: String) : UiEvent()
         data object UpdateContent : UiEvent()
         data object DismissErrors : UiEvent()
         data class ZapArticle(val zapAmount: ULong? = null, val zapDescription: String? = null) : UiEvent()

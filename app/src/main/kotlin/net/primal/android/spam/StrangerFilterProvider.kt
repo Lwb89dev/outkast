@@ -25,6 +25,7 @@ class StrangerFilterProvider @Inject constructor(
     private val accountsStore: UserAccountsStore,
     private val settingsStore: PowSettingsStore,
     private val webOfTrustRepository: WebOfTrustRepository,
+    private val spamJudge: ReplySpamJudge,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + dispatcherProvider.io())
 
@@ -41,6 +42,10 @@ class StrangerFilterProvider @Inject constructor(
             )
         }
 
+    /** The user knows better than the classifier: [authorId] is never taken for a spammer again. */
+    suspend fun markNotSpam(userId: String, authorId: String) =
+        settingsStore.update(userId) { copy(notSpam = notSpam + authorId) }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun build(userId: String): Flow<StrangerFilter?> =
         settingsStore.observe(userId)
@@ -49,11 +54,13 @@ class StrangerFilterProvider @Inject constructor(
                     networkOnly = settings.networkOnly,
                     minimumBits = settings.filterBits.takeIf { settings.filter },
                     minFollowers = settings.networkMinFollowers,
+                    spam = settings.spamFilter && spamJudge.isSupported,
+                    notSpam = settings.notSpam,
                 )
             }
             .distinctUntilChanged()
             .flatMapLatest { rule ->
-                if (!rule.networkOnly && rule.minimumBits == null) flowOf(null) else observe(userId, rule)
+                if (rule.isOff) flowOf(null) else observe(userId, rule)
             }
 
     private fun observe(userId: String, rule: Rule): Flow<StrangerFilter?> =
@@ -68,16 +75,26 @@ class StrangerFilterProvider @Inject constructor(
         ) { following, network, computedAt ->
             // Before a network exists only direct follows would pass, so too much would vanish.
             val networkOnly = rule.networkOnly && computedAt > 0
-            if (!networkOnly && rule.minimumBits == null) {
+            if (!networkOnly && rule.minimumBits == null && !rule.spam) {
                 null
             } else {
                 StrangerFilter(
                     following = following + userId,
                     network = network,
                     minimumBits = rule.minimumBits.takeUnless { networkOnly },
+                    spamJudge = spamJudge.takeIf { rule.spam && !networkOnly },
+                    notSpam = rule.notSpam,
                 )
             }
         }.distinctUntilChanged()
 
-    private data class Rule(val networkOnly: Boolean, val minimumBits: Int?, val minFollowers: Int)
+    private data class Rule(
+        val networkOnly: Boolean,
+        val minimumBits: Int?,
+        val minFollowers: Int,
+        val spam: Boolean,
+        val notSpam: Set<String>,
+    ) {
+        val isOff get() = !networkOnly && minimumBits == null && !spam
+    }
 }

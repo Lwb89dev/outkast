@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.primal.android.articles.feed.ui.mapAsFeedArticleUi
+import net.primal.android.notes.feed.model.FeedPostUi
 import net.primal.android.spam.StrangerFilter
 import net.primal.android.spam.StrangerFilterProvider
 import net.primal.android.thread.notes.ThreadContract.UiEvent
@@ -94,6 +95,10 @@ class ThreadViewModel @AssistedInject constructor(
                     UiEvent.ScreenStarted -> fetchData(force = false)
                     UiEvent.DismissError -> setState { copy(error = null) }
                     UiEvent.ShowHiddenReplies -> showHiddenReplies.value = true
+                    is UiEvent.MarkNotSpam -> strangerFilters.markNotSpam(
+                        userId = activeAccountStore.activeUserId(),
+                        authorId = it.authorId,
+                    )
                 }
             }
         }
@@ -109,14 +114,21 @@ class ThreadViewModel @AssistedInject constructor(
                 showHiddenReplies,
             ) { posts, filter, showHidden ->
                 val visible = posts.withoutStrangers(filter.takeUnless { showHidden })
-                visible.asDisplayOrderedFeedPostUi(highlightPostId = highlightPostId) to posts.size - visible.size
+                ShownConversation(
+                    posts = visible.asDisplayOrderedFeedPostUi(highlightPostId = highlightPostId),
+                    hidden = posts.size - visible.size,
+                    likelySpammers = filter.takeIf { showHidden }
+                        ?.spammersAmong(posts.map { it.author.authorId })
+                        .orEmpty(),
+                )
             }
                 .flowOn(dispatcherProvider.io())
-                .collect { (conversation, hidden) ->
+                .collect { (conversation, hidden, likelySpammers) ->
                     setState {
                         copy(
                             highlightNote = conversation.find { it.postId == highlightPostId },
                             hiddenReplies = hidden,
+                            likelySpammers = likelySpammers,
                         )
                     }
 
@@ -147,7 +159,7 @@ class ThreadViewModel @AssistedInject constructor(
         }
 
     /** Only replies are filtered: the opened note and what it answers are what the user came to read. */
-    private fun List<FeedPost>.withoutStrangers(filter: StrangerFilter?): List<FeedPost> {
+    private suspend fun List<FeedPost>.withoutStrangers(filter: StrangerFilter?): List<FeedPost> {
         val highlightIndex = indexOfFirst { it.eventId == highlightPostId }
         if (filter == null || highlightIndex < 0) return this
         return filterIndexed { index, post ->
@@ -230,4 +242,10 @@ class ThreadViewModel @AssistedInject constructor(
         /** How long a successful fetch is trusted before a plain `ON_START` re-asks relays. */
         val THREAD_REFRESH_FRESHNESS_WINDOW = 20.seconds
     }
+
+    private data class ShownConversation(
+        val posts: List<FeedPostUi>,
+        val hidden: Int,
+        val likelySpammers: Set<String>,
+    )
 }

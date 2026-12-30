@@ -1,0 +1,23 @@
+name: nspam upstream
+
+on:
+  # Only tells: taking an update stays a reviewed commit (see third_party/nspam/README.md).
+  schedule:
+    - cron: '41 6 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths: ['third_party/nspam/**', 'tools/nspam/**']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Vendored files are untouched
+        run: python3 -I tools/nspam/sync.py --verify
+      - name: Nothing newer upstream
+        if: github.event_name != 'pull_request'
+        run: python3 -I tools/nspam/sync.py --check

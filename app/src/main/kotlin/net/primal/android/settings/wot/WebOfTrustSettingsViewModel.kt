@@ -14,12 +14,15 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.primal.android.pow.PowSettings
 import net.primal.android.pow.PowSettingsStore
 import net.primal.android.settings.wot.WebOfTrustSettingsContract.UiEvent
 import net.primal.android.settings.wot.WebOfTrustSettingsContract.UiState
+import net.primal.android.spam.ReplySpamJudge
 import net.primal.android.spam.TrustNetworkRefresher
 import net.primal.android.user.accounts.active.ActiveAccountStore
+import net.primal.core.utils.coroutines.DispatcherProvider
 import net.primal.domain.wot.WebOfTrustRepository
 
 @HiltViewModel
@@ -28,6 +31,8 @@ class WebOfTrustSettingsViewModel @Inject constructor(
     private val webOfTrustRepository: WebOfTrustRepository,
     private val settingsStore: PowSettingsStore,
     private val trustNetworkRefresher: TrustNetworkRefresher,
+    private val spamJudge: ReplySpamJudge,
+    private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(UiState())
@@ -43,7 +48,14 @@ class WebOfTrustSettingsViewModel @Inject constructor(
         observeDiscoveryState()
         observeStrangerSettings()
         observeNetworkSize()
+        checkSpamFilterSupport()
     }
+
+    private fun checkSpamFilterSupport() =
+        viewModelScope.launch {
+            val supported = withContext(dispatcherProvider.io()) { spamJudge.isSupported }
+            setState { copy(spamFilterSupported = supported) }
+        }
 
     private fun observeEvents() =
         viewModelScope.launch {
@@ -53,6 +65,8 @@ class WebOfTrustSettingsViewModel @Inject constructor(
                     UiEvent.RefreshNetworkClick -> trustNetworkRefresher.refresh()
                     is UiEvent.ToggleHideStrangers -> toggleHideStrangers(enabled = it.enabled)
                     is UiEvent.ChangeNetworkWidth -> updateSettings { copy(networkMinFollowers = it.minFollowers) }
+                    is UiEvent.ToggleHideSpam -> toggleHideSpam(enabled = it.enabled)
+                    UiEvent.ForgetNotSpamClick -> updateSettings { copy(notSpam = emptySet()) }
                 }
             }
         }
@@ -84,6 +98,14 @@ class WebOfTrustSettingsViewModel @Inject constructor(
         if (enabled) trustNetworkRefresher.refresh()
     }
 
+    private fun toggleHideSpam(enabled: Boolean) =
+        viewModelScope.launch {
+            val userId = activeAccountStore.activeUserId()
+            settingsStore.update(userId) { copy(spamFilter = enabled) }
+            // The network is never judged, so there should be one.
+            if (enabled) trustNetworkRefresher.refreshIfStale(userId)
+        }
+
     private fun updateSettings(change: PowSettings.() -> PowSettings) {
         viewModelScope.launch { settingsStore.update(activeAccountStore.activeUserId(), change) }
     }
@@ -91,7 +113,14 @@ class WebOfTrustSettingsViewModel @Inject constructor(
     private fun observeStrangerSettings() =
         viewModelScope.launch {
             settingsStore.observe(activeAccountStore.activeUserId()).collect {
-                setState { copy(hideStrangers = it.networkOnly, networkMinFollowers = it.networkMinFollowers) }
+                setState {
+                    copy(
+                        hideStrangers = it.networkOnly,
+                        networkMinFollowers = it.networkMinFollowers,
+                        hideSpam = it.spamFilter,
+                        notSpamCount = it.notSpam.size,
+                    )
+                }
             }
         }
 
